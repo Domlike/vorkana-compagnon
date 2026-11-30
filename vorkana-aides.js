@@ -24,9 +24,7 @@ const activities=Array.from(projects.querySelectorAll('ul:last-of-type li'));
 for(const li of activities){
  const title=li.querySelector('b').textContent;
  li.insertAdjacentHTML('beforeend',' '+window.VorkanaHub.activityLink(title));
- if(new URLSearchParams(location.search).get('activity')===title&&new URLSearchParams(location.search).has('player')){
-  const link=li.querySelector('a');if(link)projects.prepend(link);
- }
+
 }
 const mapLink=document.createElement('a');mapLink.href='https://onedrive.live.com/redir.aspx?cid=14D3298F90FECEF0&page=edit&resid=14D3298F90FECEF0!35577&parId=14D3298F90FECEF0!35635&wd=target%28Supports.one%7Cccecca29-b6d7-4fa1-ae07-e00e2baff1f4%2FCarte%20de%20Barsaive%7C5c6de126-72ba-4b0d-b0ba-8e6ef2cfb70f%2F%29';mapLink.textContent='Consulter la carte de Barsaive dans Nouvelle Aube';mapLink.target='_blank';mapLink.rel='noopener';projects.append(mapLink);
 home.querySelector('article').after(projects);

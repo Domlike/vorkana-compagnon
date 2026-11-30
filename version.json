@@ -1,12 +1,10 @@
 {
-  "release": "0.40.0",
-  "date": "2026-09-07",
-  "scope": "Corrections de cohérence et conservation des données",
+  "release": "0.41.0",
+  "date": "2026-11-17",
+  "scope": "Reprise à Crête-Griffe, récits et retours personnels",
   "entry": "index.html",
   "notes": [
-    "Mémoire et brouillons conservés",
-    "Sauvegarde personnelle complète",
-    "Corrections validées de Barbak et Kal’Zakath",
-    "Références et copie de test alignées"
+    "Récit 14 reconstitué et illustrations du récit 10 accessibles depuis la bibliothèque.",
+    "Choix des interludes et suivi des retours MJ."
   ]
 }

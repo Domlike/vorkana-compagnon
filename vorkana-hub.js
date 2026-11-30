@@ -14,12 +14,12 @@ function save(){if(gm)return true;try{localStorage.setItem(key(),JSON.stringify(
 function sheet(page){const u=new URL((/\/Poste_MJ\//i.test(location.pathname)?'../Site_Joueurs/':'')+(files[playerIndex]||'index')+(playerIndex>=0?'_Dossier_Adepte.html':'.html'),location.href);u.searchParams.set('room',room());if(playerId)u.searchParams.set('player',playerId);u.hash=page||'';return u.href;}
 function choosePlayer(destination,label){
  return '<details><summary>'+esc(label)+'</summary><div class="actions">'+names.map((name,i)=>{
-  const u=new URL(destination,location.href);u.searchParams.set('player','pj_'+i);u.searchParams.set('room',room());return '<a class="btn" href="'+esc(u.href)+'">'+esc(name)+'</a>';
+  const u=new URL(typeof destination==='function'?destination(i):destination,location.href);u.searchParams.set('player','pj_'+i);u.searchParams.set('room',room());return '<a class="btn" href="'+esc(u.href)+'">'+esc(name)+'</a>';
  }).join('')+'</div></details>';
 }
 function activityLink(title){
  if(gm)return '';
- if(!playerId)return choosePlayer('Vorkana_Cercle.html?activity='+encodeURIComponent(title)+'#resources','Choisir mon personnage pour cette activité');
+ if(!playerId)return choosePlayer(i=>files[i]+'_Dossier_Adepte.html?activity='+encodeURIComponent(title)+'#notes','Choisir mon personnage pour cette activité');
  const u=new URL(sheet('notes'));u.searchParams.set('activity',title);
  return '<a class="btn" href="'+esc(u.href)+'">Préparer cette action</a>';
 }
