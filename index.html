@@ -1,13 +1,106 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#24211d">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#201d18">
   <title>Vorkana — Prélude à la Guerre</title>
   <style>
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#735631,#221d17 58%,#15120f);color:#f1e8d8;font:16px/1.5 Segoe UI,Arial,sans-serif;display:grid;place-items:center;padding:28px}.wrap{width:min(1280px,100%)}h1{font:700 clamp(38px,7vw,78px)/1 Georgia;margin:8px 0 12px}.eyebrow{text-transform:uppercase;letter-spacing:.16em;color:#d7b474;font-size:12px;font-weight:800}.section-title{font:700 28px Georgia;margin:30px 0 10px}.aids{display:grid;grid-template-columns:minmax(280px,520px);gap:14px}.campaign-note{margin:18px 0 24px;color:#d7c7b0}.aid-card{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:16px;border:1px solid #796644;border-radius:14px;background:#1a2a22;padding:16px;color:inherit;text-decoration:none;box-shadow:0 15px 35px #0007}.aid-card img{width:80px;height:80px;border-radius:50%;object-fit:cover}.aid-card b{display:block;font:700 25px Georgia;color:#efd8a9}.aid-card span{color:#c7d3ca}.aid-card:hover{border-color:#7cb18b;transform:translateY(-2px)}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px;margin-top:14px}.card{position:relative;min-height:350px;border:1px solid #76634a;border-radius:16px;overflow:hidden;background:#2a241d;box-shadow:0 20px 50px #0008;text-decoration:none;color:inherit}.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:brightness(.78)}.card:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 34%,#17130f 94%)}.copy{position:absolute;z-index:2;left:20px;right:20px;bottom:18px}.copy b{display:block;font:700 31px Georgia}.copy span{color:#d7c7b0}.card:hover{transform:translateY(-3px);border-color:#d2ad70;transition:.18s}@media(max-width:800px){.cards{grid-template-columns:1fr}.card{min-height:300px}.aids{grid-template-columns:1fr}}
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 12% 0, #3c3225, #211e19 48%, #181714);
+      color: #eee5d5;
+      font: 16px/1.65 "Segoe UI", Arial, sans-serif;
+    }
+    .wrap { width: min(1180px, calc(100% - 80px)); margin: 0 auto; padding: 48px 0 64px; }
+    .masthead { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid #6d5b3e66; }
+    .eyebrow { color: #d3b47e; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+    .utility-nav { display: flex; flex-wrap: wrap; gap: 8px 26px; }
+    .utility-nav a { color: #d6ccba; text-decoration: none; font-size: 14px; min-height: 44px; display: inline-flex; align-items: center; }
+    .utility-nav a:hover { color: #f1d29a; text-decoration: underline; text-underline-offset: 6px; }
+    h1 { font: 400 clamp(38px, 5vw, 62px)/1.12 Georgia, serif; margin: 35px 0 25px; letter-spacing: -.025em; }
+    .reprise { display: grid; grid-template-columns: 1.15fr 1fr; gap: 60px; padding-bottom: 36px; border-bottom: 1px solid #6d5b3e66; }
+    #reprise { margin: 0 0 12px; color: #d6b77e; font-size: 14px; font-weight: 600; }
+    #arrival { margin: 0; color: #c7bfae; font-size: 15px; line-height: 1.85; max-width: 62ch; }
+    .actions { display: grid; align-content: start; }
+    .action-link { position: relative; display: block; padding: 15px 34px 16px 0; color: inherit; text-decoration: none; border-top: 1px solid #7d6a4c55; transition: background .16s; }
+    .action-link:last-child { border-bottom: 1px solid #7d6a4c55; }
+    .action-link b { display: block; font: 400 23px/1.3 Georgia, serif; color: #f1e4ce; }
+    .action-link span { display: block; margin-top: 5px; font-size: 12px; color: #b7ad9c; line-height: 1.5; }
+    .action-link::after { content: "↗"; position: absolute; right: 4px; top: 17px; color: #bfa475; font-size: 21px; transition: transform .16s; }
+    .action-link:hover { background: #d4ae6610; }
+    .action-link:hover b { color: #f6d59c; }
+    .action-link:hover::after { transform: translate(2px, -2px); }
+    a:focus-visible { outline: 2px solid #e6c48a; outline-offset: 5px; border-radius: 2px; }
+    .section-title { font: 400 29px Georgia, serif; margin: 30px 0 18px; }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+    .card { position: relative; display: block; min-height: 290px; overflow: hidden; border: 1px solid #79694e55; border-radius: 5px; background: #30291f; text-decoration: none; color: inherit; transition: border-color .2s; }
+    .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: brightness(.85); transition: filter .2s; }
+    .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, #17130fee 100%); }
+    .copy { position: absolute; z-index: 1; left: 18px; right: 14px; bottom: 17px; }
+    .copy b { display: block; font: 400 28px Georgia, serif; }
+    .copy span { font-size: 12px; color: #d0c0a8; }
+    .card:hover { border-color: #d2ad70; }
+    .card:hover img { filter: brightness(1); }
+    @media (max-width: 950px) {
+      .wrap { width: calc(100% - 48px); padding-top: 24px; }
+      .reprise { gap: 32px; }
+      .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 650px) {
+      .wrap { width: calc(100% - 36px); }
+      .masthead { display: block; padding-bottom: 12px; }
+      .utility-nav { margin-top: 8px; gap: 4px 20px; }
+      h1 { margin-top: 27px; }
+      .reprise { grid-template-columns: 1fr; gap: 26px; padding-bottom: 26px; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .card { min-height: 235px; }
+      .copy { left: 12px; bottom: 13px; }
+      .copy b { font-size: 24px; }
+      .action-link { padding-top: 17px; padding-bottom: 17px; }
+    }
+    @media (max-width: 360px) {
+      .cards { grid-template-columns: 1fr; }
+      .card { min-height: 300px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::after { transition: none !important; }
+    }
   </style>
 </head>
-<body><main class="wrap"><span class="eyebrow">Vorkana • Prélude à la Guerre</span><h1>Dossiers d’Adeptes</h1><p class="campaign-note">Consultez les aides ou ouvrez votre dossier pour vos demandes personnelles.</p><section aria-labelledby="reprise"><h2 id="reprise"></h2><p id="arrival"></p><div class="aids"><a class="aid-card" href="Vorkana_Cercle.html?document=recit-26-les-os-de-kelpoya#library"><b>Lire le dernier récit</b><span>26 · Les os de Kelpoya</span></a><a class="aid-card" href="Vorkana_Cercle.html#resources"><b>Choisir mon interlude</b><span>Trouvailles, compagnons et temps à prévoir</span></a><a class="aid-card" href="Vorkana_Cercle.html#requests"><b>Mon dernier retour MJ</b><span>Lire la réponse et reprendre l’échange</span></a></div></section><div class="aids"><a class="aid-card" style="display:block" href="Vorkana_Cercle.html#aides"><b>Règles pour jouer</b><span>Retrouver une règle, une aide ou une décision de table.</span></a><a class="aid-card" style="display:block" href="Vorkana_Cercle.html#resources"><b>Vie de mon personnage</b><span>Situation, achats, personnes, chronologie et demandes.</span></a></div><h2 id="personnages" class="section-title">Personnages</h2><div class="cards">
+<body>
+<main class="wrap">
+  <header class="masthead">
+    <span class="eyebrow">Vorkana · Prélude à la Guerre</span>
+    <nav class="utility-nav" aria-label="Ressources de campagne">
+      <a href="Vorkana_Cercle.html#aides">Règles pour jouer</a>
+      <a href="Vorkana_Cercle.html#resources">Vie de mon personnage</a>
+    </nav>
+  </header>
+  <h1>Dossiers d’Adeptes</h1>
+  <section class="reprise" aria-labelledby="reprise">
+    <div>
+      <h2 id="reprise"></h2>
+      <p id="arrival"></p>
+    </div>
+    <nav class="actions" aria-label="Reprendre la campagne">
+      <a class="action-link" href="Vorkana_Cercle.html?document=recit-26-les-os-de-kelpoya#library">
+        <b>Lire le dernier récit</b><span>26 · Les os de Kelpoya</span>
+      </a>
+      <a class="action-link" href="Vorkana_Cercle.html#resources">
+        <b>Choisir mon interlude</b><span>Trouvailles, compagnons et temps à prévoir</span>
+      </a>
+      <a class="action-link" href="Vorkana_Cercle.html#requests">
+        <b>Mon dernier retour MJ</b><span>Lire la réponse et reprendre l’échange</span>
+      </a>
+    </nav>
+  </section>
+  <h2 id="personnages" class="section-title">Personnages</h2>
+  <div class="cards">
   <a class="card" href="ZraUl_Dossier_Adepte.html"><img src="assets/portraits/zraul.png" alt=""><div class="copy"><b>Zra’Ul</b><span>Archer • Cercle 3</span></div></a>
   <a class="card" href="Kalha_Dossier_Adepte.html"><img src="assets/portraits/kalha.png" alt=""><div class="copy"><b>Kalha</b><span>Forgeron • Cercle 3</span></div></a>
   <a class="card" href="Barbak_Dossier_Adepte.html"><img src="assets/portraits/barbak.png" alt=""><div class="copy"><b>Barbak</b><span>Guerrier • Cercle 3</span></div></a>
@@ -15,4 +108,13 @@
   <a class="card" href="Jaskar_Dossier_Adepte.html"><img src="assets/portraits/jaskar.png" alt=""><div class="copy"><b>Jaskar</b><span>Troubadour • Cercle 3</span></div></a>
   <a class="card" href="KalZakath_Dossier_Adepte.html"><img src="assets/portraits/kalzakath.png" alt=""><div class="copy"><b>Kal’Zakath</b><span>Éclaireur • Cercle 3</span></div></a>
   <a class="card" href="GulRak_Dossier_Adepte.html"><img src="assets/portraits/gulrak.png" alt=""><div class="copy"><b>Gul’Rak</b><span>Voleur • Cercle 3</span></div></a>
-  </div></main><script src="vorkana-reperes.js?v=20261117"></script><script>document.getElementById('reprise').textContent=VorkanaReperes.date+' · '+VorkanaReperes.location;document.getElementById('arrival').textContent=VorkanaReperes.summary;</script><script src="vorkana-navigation.js?v=20261117"></script></body></html>
+    </div>
+</main>
+<script src="vorkana-reperes.js?v=20261117"></script>
+<script>
+  document.getElementById('reprise').textContent = VorkanaReperes.date + ' · ' + VorkanaReperes.location;
+  document.getElementById('arrival').textContent = VorkanaReperes.summary;
+</script>
+<script src="vorkana-navigation.js?v=20261117"></script>
+</body>
+</html>
