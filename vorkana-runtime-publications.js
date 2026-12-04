@@ -6,7 +6,7 @@ window.VorkanaRuntimePublications={
     },
     "damage": {
       "value": 0,
-      "revision": "b63d82596d713c01"
+      "revision": "interlude-20261204-cloture-v1-damage"
     },
     "wounds": {
       "value": 0,
@@ -14,7 +14,11 @@ window.VorkanaRuntimePublications={
     },
     "recoveriesUsed": {
       "value": 0,
-      "revision": "ebbee64e3e33b6f1"
+      "revision": "interlude-20261204-cloture-v1-recoveriesUsed"
+    },
+    "stunDamage": {
+      "value": 0,
+      "revision": "interlude-20261204-cloture-v1-stunDamage"
     }
   },
   "pj_1": {
@@ -24,7 +28,7 @@ window.VorkanaRuntimePublications={
     },
     "damage": {
       "value": 0,
-      "revision": "59450c6b4c769805"
+      "revision": "interlude-20261204-cloture-v1-damage"
     },
     "wounds": {
       "value": 0,
@@ -32,7 +36,11 @@ window.VorkanaRuntimePublications={
     },
     "recoveriesUsed": {
       "value": 0,
-      "revision": "1e2bc9deeff61d15"
+      "revision": "interlude-20261204-cloture-v1-recoveriesUsed"
+    },
+    "stunDamage": {
+      "value": 0,
+      "revision": "interlude-20261204-cloture-v1-stunDamage"
     }
   },
   "pj_2": {
@@ -42,7 +50,7 @@ window.VorkanaRuntimePublications={
     },
     "damage": {
       "value": 0,
-      "revision": "a2b69808dd8fed92"
+      "revision": "interlude-20261204-cloture-v1-damage"
     },
     "wounds": {
       "value": 0,
@@ -50,7 +58,11 @@ window.VorkanaRuntimePublications={
     },
     "recoveriesUsed": {
       "value": 0,
-      "revision": "efdbcff70977fa95"
+      "revision": "interlude-20261204-cloture-v1-recoveriesUsed"
+    },
+    "stunDamage": {
+      "value": 0,
+      "revision": "interlude-20261204-cloture-v1-stunDamage"
     }
   },
   "pj_3": {
@@ -60,7 +72,7 @@ window.VorkanaRuntimePublications={
     },
     "damage": {
       "value": 0,
-      "revision": "7782b9c21527c79b"
+      "revision": "interlude-20261204-cloture-v1-damage"
     },
     "wounds": {
       "value": 0,
@@ -68,7 +80,11 @@ window.VorkanaRuntimePublications={
     },
     "recoveriesUsed": {
       "value": 0,
-      "revision": "3854eba7023c848b"
+      "revision": "interlude-20261204-cloture-v1-recoveriesUsed"
+    },
+    "stunDamage": {
+      "value": 0,
+      "revision": "interlude-20261204-cloture-v1-stunDamage"
     }
   },
   "pj_4": {
@@ -77,8 +93,8 @@ window.VorkanaRuntimePublications={
       "revision": "2cd9d3e8ba27ebe3"
     },
     "damage": {
-      "value": 1,
-      "revision": "5d486ec71f905ffa"
+      "value": 0,
+      "revision": "interlude-20261204-cloture-v1-damage"
     },
     "wounds": {
       "value": 0,
@@ -86,17 +102,21 @@ window.VorkanaRuntimePublications={
     },
     "recoveriesUsed": {
       "value": 0,
-      "revision": "4ae8228a9c2c963a"
+      "revision": "interlude-20261204-cloture-v1-recoveriesUsed"
+    },
+    "stunDamage": {
+      "value": 0,
+      "revision": "interlude-20261204-cloture-v1-stunDamage"
     }
   },
   "pj_5": {
     "karma": {
-      "value": 17,
-      "revision": "3b328321515e2644"
+      "value": 12,
+      "revision": "interlude-20261204-cloture-v1-karma"
     },
     "damage": {
       "value": 0,
-      "revision": "7139485a8c16880f"
+      "revision": "interlude-20261204-cloture-v1-damage"
     },
     "wounds": {
       "value": 0,
@@ -104,7 +124,11 @@ window.VorkanaRuntimePublications={
     },
     "recoveriesUsed": {
       "value": 0,
-      "revision": "e4591255e2658d1f"
+      "revision": "interlude-20261204-cloture-v1-recoveriesUsed"
+    },
+    "stunDamage": {
+      "value": 0,
+      "revision": "interlude-20261204-cloture-v1-stunDamage"
     }
   },
   "pj_6": {
@@ -114,7 +138,7 @@ window.VorkanaRuntimePublications={
     },
     "damage": {
       "value": 0,
-      "revision": "4d57f815497183b3"
+      "revision": "interlude-20261204-cloture-v1-damage"
     },
     "wounds": {
       "value": 0,
@@ -122,7 +146,11 @@ window.VorkanaRuntimePublications={
     },
     "recoveriesUsed": {
       "value": 0,
-      "revision": "81e3306448320571"
+      "revision": "interlude-20261204-cloture-v1-recoveriesUsed"
+    },
+    "stunDamage": {
+      "value": 0,
+      "revision": "interlude-20261204-cloture-v1-stunDamage"
     }
   }
 };
