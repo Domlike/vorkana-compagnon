@@ -45,8 +45,8 @@ window.VorkanaRuntimePublications={
   },
   "pj_2": {
     "karma": {
-      "value": 9,
-      "revision": "99088394e6df9ea1"
+      "value": 19,
+      "revision": "recit27-20261207-lot1-karma"
     },
     "damage": {
       "value": 0,
@@ -89,12 +89,12 @@ window.VorkanaRuntimePublications={
   },
   "pj_4": {
     "karma": {
-      "value": 16,
-      "revision": "2cd9d3e8ba27ebe3"
+      "value": 26,
+      "revision": "recit27-20261207-lot1-karma"
     },
     "damage": {
-      "value": 0,
-      "revision": "interlude-20261204-cloture-v1-damage"
+      "value": 1,
+      "revision": "recit27-20261207-lot1-damage"
     },
     "wounds": {
       "value": 0,
@@ -115,8 +115,8 @@ window.VorkanaRuntimePublications={
       "revision": "interlude-20261204-cloture-v1-karma"
     },
     "damage": {
-      "value": 0,
-      "revision": "interlude-20261204-cloture-v1-damage"
+      "value": 1,
+      "revision": "recit27-20261207-lot1-damage"
     },
     "wounds": {
       "value": 0,

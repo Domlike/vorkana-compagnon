@@ -11,7 +11,9 @@ function referenceFromSession(s){if(!s||!Array.isArray(s.players)||s.players.len
 function downloadReference(reference){const source='window.VorkanaSessionReference='+JSON.stringify(reference,null,2).replace(/</g,'\\u003c')+';\n';const url=URL.createObjectURL(new Blob([source],{type:'text/javascript;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='vorkana-session-reference.js';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
 window.VorkanaSessionAuthority={version:'1',referenceFromSession};
 if(typeof combatState==='function'){
- function reconcile(){if(state.sessionReferenceVersion===revision())return;const entries=ref().players||{};for(const [id,entry]of Object.entries(entries)){const name=playerNameFromId(id),rt=state.playerRuntime[name];if(!rt)continue;values(entry.runtime,rt);for(const k of ['shieldDestroyed','destroyedShieldP','destroyedShieldM','stunned','stunnedSince'])if(entry.runtime[k]!=null)rt[k]=entry.runtime[k];const p=state.players.find(p=>p.name===name);if(p)p.karma=rt.karma;const c=combatState();c.initialSituations ||= {};c.initialSituations[id]=clone(entry.conditions||{});const actor=actorById(id);if(actor){actor.situations=clone(entry.conditions||{});actor.prone=!!entry.conditions?.prone;actor.stunned=entry.conditions?.stunned||0;actor.bleeding=entry.conditions?.bleeding||0;}}
+ function reconcile(){if(state.sessionReferenceVersion===revision())return;const entries=ref().players||{};for(const [id,entry]of Object.entries(entries)){const name=playerNameFromId(id),rt=state.playerRuntime[name];if(!rt)continue;values(entry.runtime,rt);for(const k of ['shieldDestroyed','destroyedShieldP','destroyedShieldM','stunned','stunnedSince'])if(entry.runtime[k]!=null)rt[k]=entry.runtime[k];const p=state.players.find(p=>p.name===name);if(p)p.karma=rt.karma;
+ for(const decisionId of entry.publishedDecisionIds||[]){const d=state.playerProposalDecisions?.[decisionId];if(d?.decision==='approved'&&d.playerId===id)d.integrationStatus='published';}
+ const c=combatState();c.initialSituations ||= {};c.initialSituations[id]=clone(entry.conditions||{});const actor=actorById(id);if(actor){actor.situations=clone(entry.conditions||{});actor.prone=!!entry.conditions?.prone;actor.stunned=entry.conditions?.stunned||0;actor.bleeding=entry.conditions?.bleeding||0;}}
  state.sessionReferenceVersion=revision();}
  const oldSnapshot=playerSafeSnapshot;playerSafeSnapshot=function(id){reconcile();const d=oldSnapshot(id);d.sessionReferenceVersion=revision();return d;};
  const oldDecision=decidePlayerProposal;decidePlayerProposal=function(id,pid,decision){const p=state.playerProposalInbox?.[id]?.find(x=>x.id===pid);if(decision==='approved'&&p&&!state.playerProposalDecisions[pid]){const changes=Array.isArray(p.changes)?p.changes:(p.field?[p]:[]),rt=state.playerRuntime[playerNameFromId(id)]||{};if(p.sessionReferenceVersion&&p.sessionReferenceVersion!==revision()){showToast('Proposition issue d’une ancienne référence : demander une nouvelle proposition.');return;}if(changes.some(c=>fields.includes(c.field)&&(!Number.isFinite(Number(c.to))||Number(c.to)<0||Number(rt[c.field]||0)!==Number(c.from)))){showToast('Valeurs modifiées depuis la proposition : vérifier avec le joueur avant une nouvelle proposition.');return;}}return oldDecision.apply(this,arguments);};
@@ -21,7 +23,21 @@ if(typeof combatState==='function'){
  let receiving=false;
  function applyRuntime(rt){values(rt,L.draft);if(rt.stunDamage!=null)L.stunDamage=rt.stunDamage;}
  function reconcile(){if(L.sessionReferenceVersion===revision())return;const entry=ref().players?.[P.playerId];if(entry){if(L.combatExchange)L.combatExchange.stamps={};L.sessionReferenceHistory ||= [];L.sessionReferenceHistory.push({version:L.sessionReferenceVersion||null,draft:clone(L.draft),at:new Date().toISOString()});applyRuntime(entry.runtime);
- if(entry.gearLayout){L.inventoryHistory ||= [];L.inventoryHistory.push({at:new Date().toISOString(),inventory:clone(gearState())});Object.assign(gearState(),clone(entry.gearLayout));}
+ if(entry.gearLayout){
+ const layoutRevision=entry.gearLayoutRevision||revision();
+ if(L.gearLayoutPublicationRevision!==layoutRevision){
+  if(L.sessionReferenceVersion!==layoutRevision){L.inventoryHistory ||= [];L.inventoryHistory.push({at:new Date().toISOString(),inventory:clone(gearState())});Object.assign(gearState(),clone(entry.gearLayout));}
+  L.gearLayoutPublicationRevision=layoutRevision;
+ }
+ }
+ if(Array.isArray(entry.matrixChanges)&&Array.isArray(P.matrices)){
+  let changed=false;
+  for(const change of entry.matrixChanges){
+   const matrix=P.matrices.find(m=>m.id===change.id);
+   if(matrix&&Array.isArray(P.spells)&&P.spells.includes(change.spell)&&matrix.spell!==change.spell){matrix.spell=change.spell;changed=true;}
+  }
+  if(changed){L.referenceMatrices=clone(P.matrices);if(L.referenceMagic){L.referenceMagic.woven={};L.referenceMagic.weaveRound={};}if(typeof refRenderSpellBook==='function')refRenderSpellBook();}
+ }
  for(const p of L.proposals||[])if((entry.publishedDecisionIds||[]).includes(p.id)){p.status='approved';p.integrationStatus='published';p.decisionNote='Déjà intégré dans la publication de reprise.';}
  L.shieldArmorLost={physical:entry.runtime.shieldDestroyed?Number(entry.runtime.destroyedShieldP)||0:0,mystical:entry.runtime.shieldDestroyed?Number(entry.runtime.destroyedShieldM)||0:0};L.combatConditions=clone(entry.conditions||{});const h=healthState();h.conditions=(h.conditions||[]).filter(c=>c.source!=='cockpit-options');for(const type of ['prone','stunned','bleeding'])if(entry.conditions?.[type])h.conditions.push({id:'cockpit-option-'+type,type,label:HEALTH_CONDITIONS[type].label,source:'cockpit-options'});if(L.combatFlow?.source==='cockpit'){L.combatFlow.active=false;L.combatFlow.round=0;}for(const p of L.proposals||[])if(p.kind==='healthState'&&['draft','sent'].includes(p.status)){p.status='rejected';p.decisionNote='Remplacée par la nouvelle référence publiée.';}}
  L.sessionReferenceVersion=revision();save();}

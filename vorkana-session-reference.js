@@ -1,7 +1,7 @@
 window.VorkanaSessionReference={
-  "version": "interlude-20261204-cloture-v1",
-  "publishedAt": "2026-12-04",
-  "session": "Crête-Griffe — fin des quatre semaines, avant départ vers Throal",
+  "version": "recit27-20261207-lot1",
+  "publishedAt": "2026-12-07",
+  "session": "Les voix que l’on emporte — récit 27, première partie",
   "players": {
     "pj_0": {
       "runtime": {
@@ -58,7 +58,8 @@ window.VorkanaSessionReference={
             "copper": 0
           }
         ]
-      }
+      },
+      "gearLayoutRevision": "interlude-20261204-cloture-v1"
     },
     "pj_1": {
       "runtime": {
@@ -77,7 +78,8 @@ window.VorkanaSessionReference={
         "prog_1796327759701_qri0",
         "prog_1796327767177_7p99",
         "interlude-20261204-kalha-recherche1",
-        "interlude-20261204-cloture-v1"
+        "interlude-20261204-cloture-v1",
+        "prog_1796572249785_vnkw"
       ],
       "gearLayout": {
         "purses": [
@@ -91,11 +93,12 @@ window.VorkanaSessionReference={
             "confirmed": true
           }
         ]
-      }
+      },
+      "gearLayoutRevision": "interlude-20261204-cloture-v1"
     },
     "pj_2": {
       "runtime": {
-        "karma": 9,
+        "karma": 19,
         "damage": 0,
         "wounds": 0,
         "recoveriesUsed": 0,
@@ -109,7 +112,17 @@ window.VorkanaSessionReference={
       "publishedDecisionIds": [
         "prog_1794614205248_tztd",
         "prog_1794614215665_5hx7",
-        "interlude-20261204-cloture-v1"
+        "interlude-20261204-cloture-v1",
+        "prog_1796565935359_2s1j",
+        "prog_1796565937896_ivy6",
+        "prog_1796565939020_jvaj",
+        "prog_1796565939985_2jlb",
+        "prog_1796565940844_u54q",
+        "prog_1796565941857_4rjh",
+        "prog_1796565942764_bb57",
+        "prog_1796565943638_tbky",
+        "prog_1796565944544_ketx",
+        "prog_1796565945544_g1rc"
       ],
       "gearLayout": {
         "purses": [
@@ -187,7 +200,8 @@ window.VorkanaSessionReference={
             "hiddenReserve": true
           }
         ]
-      }
+      },
+      "gearLayoutRevision": "interlude-20261204-cloture-v1"
     },
     "pj_3": {
       "runtime": {
@@ -263,12 +277,13 @@ window.VorkanaSessionReference={
             "confirmed": true
           }
         ]
-      }
+      },
+      "gearLayoutRevision": "interlude-20261204-cloture-v1"
     },
     "pj_4": {
       "runtime": {
-        "karma": 16,
-        "damage": 0,
+        "karma": 26,
+        "damage": 1,
         "wounds": 0,
         "recoveriesUsed": 0,
         "stunDamage": 0
@@ -294,7 +309,22 @@ window.VorkanaSessionReference={
         "money_1791069340498_ktxm",
         "prog_1796310326913_hxq9",
         "prog_1796310336439_8dxh",
-        "interlude-20261204-cloture-v1"
+        "interlude-20261204-cloture-v1",
+        "prog_1796564324622_qwrj",
+        "prog_1796564325814_be5d",
+        "prog_1796564326396_1fh6",
+        "prog_1796564326964_m01a",
+        "prog_1796564327407_6sgt",
+        "prog_1796564328448_axwp",
+        "prog_1796564329009_wsbc",
+        "prog_1796564329682_zmae",
+        "prog_1796564341826_fbcd",
+        "prog_1796564343151_4chk",
+        "prog_1796564344194_5po8",
+        "prog_1796564344509_lx1a",
+        "prog_1796564345085_tlro",
+        "recit27-20261206-ogunta-oculus-rang1",
+        "reference_1796566039475_p3km8"
       ],
       "gearLayout": {
         "purses": [
@@ -317,12 +347,19 @@ window.VorkanaSessionReference={
             "confirmed": true
           }
         ]
-      }
+      },
+      "gearLayoutRevision": "interlude-20261204-cloture-v1",
+      "matrixChanges": [
+        {
+          "id": "matrix_0",
+          "spell": "Bouclier de brume"
+        }
+      ]
     },
     "pj_5": {
       "runtime": {
         "karma": 12,
-        "damage": 0,
+        "damage": 1,
         "wounds": 0,
         "recoveriesUsed": 0,
         "stunDamage": 0
@@ -375,7 +412,8 @@ window.VorkanaSessionReference={
             "confirmed": true
           }
         ]
-      }
+      },
+      "gearLayoutRevision": "interlude-20261204-cloture-v1"
     },
     "pj_6": {
       "runtime": {
@@ -425,7 +463,8 @@ window.VorkanaSessionReference={
             "confirmed": true
           }
         ]
-      }
+      },
+      "gearLayoutRevision": "interlude-20261204-cloture-v1"
     }
   }
 };
