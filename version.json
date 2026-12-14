@@ -1,10 +1,11 @@
 {
-  "release": "0.41.0",
-  "date": "2026-11-17",
-  "scope": "Reprise à Crête-Griffe, récits et retours personnels",
+  "release": "1.5.4-rc.2",
+  "date": "2026-12-14",
+  "scope": "Portail de Vorkana · Val-des-Frênes",
   "entry": "index.html",
   "notes": [
-    "Récit 14 reconstitué et illustrations du récit 10 accessibles depuis la bibliothèque.",
-    "Choix des interludes et suivi des retours MJ."
+    "Menu compact et accès direct à la Carte de Barsaive",
+    "Compagnon de voyage 1.5.2 et carte de Barsaive",
+    "Récit 27 et calendrier"
   ]
 }

@@ -15,94 +15,71 @@
       color: #eee5d5;
       font: 16px/1.65 "Segoe UI", Arial, sans-serif;
     }
-    .wrap { width: min(1180px, calc(100% - 80px)); margin: 0 auto; padding: 48px 0 64px; }
-    .masthead { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid #6d5b3e66; }
-    .eyebrow { color: #d3b47e; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
-    .utility-nav { display: flex; flex-wrap: wrap; gap: 8px 26px; }
-    .utility-nav a { color: #d6ccba; text-decoration: none; font-size: 14px; min-height: 44px; display: inline-flex; align-items: center; }
-    .utility-nav a:hover { color: #f1d29a; text-decoration: underline; text-underline-offset: 6px; }
-    h1 { font: 400 clamp(38px, 5vw, 62px)/1.12 Georgia, serif; margin: 35px 0 25px; letter-spacing: -.025em; }
-    .reprise { display: grid; grid-template-columns: 1.15fr 1fr; gap: 60px; padding-bottom: 36px; border-bottom: 1px solid #6d5b3e66; }
-    #reprise { margin: 0 0 12px; color: #d6b77e; font-size: 14px; font-weight: 600; }
-    #arrival { margin: 0; color: #c7bfae; font-size: 15px; line-height: 1.85; max-width: 62ch; }
-    .actions { display: grid; align-content: start; }
-    .action-link { position: relative; display: block; padding: 15px 34px 16px 0; color: inherit; text-decoration: none; border-top: 1px solid #7d6a4c55; transition: background .16s; }
-    .action-link:last-child { border-bottom: 1px solid #7d6a4c55; }
-    .action-link b { display: block; font: 400 23px/1.3 Georgia, serif; color: #f1e4ce; }
-    .action-link span { display: block; margin-top: 5px; font-size: 12px; color: #b7ad9c; line-height: 1.5; }
-    .action-link::after { content: "↗"; position: absolute; right: 4px; top: 17px; color: #bfa475; font-size: 21px; transition: transform .16s; }
-    .action-link:hover { background: #d4ae6610; }
-    .action-link:hover b { color: #f6d59c; }
-    .action-link:hover::after { transform: translate(2px, -2px); }
-    a:focus-visible { outline: 2px solid #e6c48a; outline-offset: 5px; border-radius: 2px; }
-    .section-title { font: 400 29px Georgia, serif; margin: 30px 0 18px; }
-    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
-    .card { position: relative; display: block; min-height: 290px; overflow: hidden; border: 1px solid #79694e55; border-radius: 5px; background: #30291f; text-decoration: none; color: inherit; transition: border-color .2s; }
-    .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: brightness(.85); transition: filter .2s; }
-    .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, #17130fee 100%); }
-    .copy { position: absolute; z-index: 1; left: 18px; right: 14px; bottom: 17px; }
-    .copy b { display: block; font: 400 28px Georgia, serif; }
-    .copy span { font-size: 12px; color: #d0c0a8; }
-    .card:hover { border-color: #d2ad70; }
-    .card:hover img { filter: brightness(1); }
-    @media (max-width: 950px) {
-      .wrap { width: calc(100% - 48px); padding-top: 24px; }
-      .reprise { gap: 32px; }
-      .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    @media (max-width: 650px) {
-      .wrap { width: calc(100% - 36px); }
-      .masthead { display: block; padding-bottom: 12px; }
-      .utility-nav { margin-top: 8px; gap: 4px 20px; }
-      h1 { margin-top: 27px; }
-      .reprise { grid-template-columns: 1fr; gap: 26px; padding-bottom: 26px; }
-      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-      .card { min-height: 235px; }
-      .copy { left: 12px; bottom: 13px; }
-      .copy b { font-size: 24px; }
-      .action-link { padding-top: 17px; padding-bottom: 17px; }
-    }
-    @media (max-width: 360px) {
-      .cards { grid-template-columns: 1fr; }
-      .card { min-height: 300px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::after { transition: none !important; }
-    }
+    .wrap{width:min(1240px,93%);margin:auto;padding:0 0 42px}
+h1,h2,p{margin:0}h1{font:normal clamp(38px,5vw,58px)/1 Georgia,serif;letter-spacing:-.03em}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0}
+.brand{flex:none}.brand h1{font-size:35px;letter-spacing:-.03em}
+.brand span{display:block;margin-top:3px}
+.brand span,.label{color:#dfbc84;font:bold 11px/1.5 'Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:.16em}
+header .brand span{font-size:9px}
+nav{display:flex;align-items:stretch;gap:2px}
+a{color:inherit;text-decoration:none}
+.action-link{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 clamp(7px,1vw,16px);font-size:14px;line-height:1.15;text-align:center;border-radius:5px}
+.action-link+.action-link:before{content:"";position:absolute;left:0;height:18px;border-left:1px solid #d6b77e38}
+.action-link:hover,.action-link:focus-visible{color:#ffe0a6;background:#d6b77e14}
+svg{width:19px;height:19px;color:#edc790;flex-shrink:0}
+a:hover,.card:hover{background:#b08b4721;border-color:#d6b77e}
+a:focus-visible,summary:focus-visible{outline:3px solid #ffe4ab;outline-offset:3px}
+section{margin:0 0 17px;padding:16px 0;border-block:1px solid #c9a56d40;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:center}
+#reprise,.section-title{font:normal clamp(23px,2.1vw,30px)/1.22 Georgia,serif}
+#reprise{margin-top:5px}
+#arrival{font-size:15px;color:#d1c6b5;max-width:95ch;margin:1px 0 0;line-height:1.55}
+.story{border-left:1px solid #c9a56d50;padding:12px 19px;max-width:300px;display:block;font:normal 21px/1.25 Georgia,serif}
+.story span{display:block;margin-bottom:6px}
+.section-title{margin:0 0 15px}
+.cards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.card{position:relative;display:block;overflow:hidden;border:1px solid #b9966145;border-radius:8px;background:#30291f;min-height:246px}
+.card img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:center top;transition:transform .23s}
+.card:hover img{transform:scale(1.035)}
+.card::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 35%,#15110de6 82%,#15110d)}
+.copy{position:absolute;z-index:1;left:11px;right:5px;bottom:14px}
+.copy b{display:block;font:normal 24px Georgia,serif}
+.copy span{color:#e2d6c3;font-size:12px;line-height:1.4;display:block;margin-top:5px}
+.current{border-color:#e4bb77;order:-1}
+.current::before{content:'Ma fiche';position:absolute;z-index:2;bottom:79px;left:10px;background:#efd198;color:#291e10;padding:3px 9px;border-radius:4px;font:bold 12px/1.5 'Segoe UI',sans-serif}
+details{margin-top:8px}summary{cursor:pointer;color:#e3c696;padding:7px 0}
+@media(max-width:1120px){.cards{grid-template-columns:repeat(4,1fr)}.story{max-width:220px}}
+@media(max-width:760px){.cards{grid-template-columns:repeat(3,1fr)}section{display:block;margin:0 0 13px;padding:12px 0}.story{border:0;padding:5px 0;max-width:none;font-size:17px}.story span{display:inline;margin-right:8px}.card{min-height:218px}}
+@media(max-width:550px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.copy b{font-size:22px}.copy{left:9px}.card{min-height:205px}.story span{display:block;margin-bottom:2px}.label{font-size:10px}.action-link{font-size:12px}}
+@media(max-width:1180px){
+ header{display:block;padding:9px 0 3px}.brand{display:flex;align-items:center;justify-content:space-between}.brand h1{font-size:30px}
+ nav{justify-content:space-between;margin-top:4px}.action-link{padding:0 6px;font-size:13px;flex:auto;gap:5px}}
+@media(max-width:880px){
+ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+ .action-link:nth-child(4):before{display:none}.action-link:nth-child(n+4){border-top:1px solid #d6b77e1f;border-radius:0}
+ .action-link{font-size:13px;padding:0 3px;text-wrap:balance}}
+@media(max-width:500px){
+ .action-link{font-size:12px;gap:4px}svg{width:16px;height:16px}.brand h1{font-size:27px}
+ .action-link svg{margin-left:2px}.wrap{width:94%}header .brand span{letter-spacing:.13em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
   </style>
 </head>
 <body>
 <main class="wrap">
-  <header class="masthead">
-    <span class="eyebrow">Vorkana · Prélude à la Guerre</span>
-    <nav class="utility-nav" aria-label="Ressources de campagne">
-      <a href="Vorkana_Cercle.html#aides">Règles pour jouer</a>
-      <a href="Vorkana_Cercle.html#resources">Vie de mon personnage</a>
-      <a href="Calendrier_Vorkana.html">Calendrier de Barsaive</a>
-    </nav>
-  </header>
-  <h1>Dossiers d’Adeptes</h1>
-  <section class="reprise" aria-labelledby="reprise">
-    <div>
-      <h2 id="reprise">30 Doddul 1448 TH · Val-des-Frênes</h2>
-      <p id="arrival"></p>
-    </div>
-    <nav class="actions" aria-label="Reprendre la campagne">
-      <a class="action-link" href="Vorkana_Cercle.html?document=recit-27-les-voix-que-lon-emporte#library">
-        <b>Lire le dernier récit</b><span>27 · Les voix que l’on emporte — première partie</span>
-      </a>
-      <a class="action-link" href="Calendrier_Vorkana.html">
-        <b>Explorer le calendrier</b><span>Les Passions, les Disciplines, la Veillée des Noms et les cinq jours de fête de la Terre</span>
-      </a>
-      <a class="action-link" href="Vorkana_Cercle.html#resources">
-        <b>Consulter mes interludes</b><span>Interlude clos · aventures et demandes précédentes</span>
-      </a>
-      <a class="action-link" href="Vorkana_Cercle.html#requests">
-        <b>Mon dernier retour MJ</b><span>Lire la réponse et reprendre l’échange</span>
-      </a>
-    </nav>
-  </section>
+<header><div class="brand"><h1>Vorkana</h1><span>Prélude à la Guerre</span></div>
+<nav aria-label="Accès rapides">
+<a class="action-link" href="#personnages"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0"/></svg>Personnages</a>
+<a class="action-link" href="Vorkana_Compagnon_de_voyage_V019c.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>Carte de Barsaive</a>
+<a class="action-link" href="Calendrier_Vorkana.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v16H3zM3 10h18M8 3v4m8-4v4M8 15h1m5 0h1"/></svg>Calendrier</a>
+<a class="action-link" href="Vorkana_Cercle.html#aides"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Règles</a>
+<a class="action-link" href="Vorkana_Cercle.html#resources"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h14v18H6zM3 7h5m-5 5h5m-5 5h5M11 8h5m-5 4h5m-5 4h3"/></svg>Vie du personnage</a>
+<a class="action-link" href="Vorkana_Cercle.html#requests"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 1-2M8 9h9m-9 4h6"/></svg>Échanges MJ</a>
+</nav></header>
+<section aria-labelledby="reprise">
+<div><div class="label" id="date"></div><h2 id="reprise"></h2>
+<details id="recap"><summary>Résumé de la séance</summary><p id="arrival"></p></details></div>
+<a class="story" href="Vorkana_Cercle.html?document=recit-27-les-voix-que-lon-emporte#library"><span class="label">Lire le récit 27 →</span>Les voix que l’on emporte · 1ʳᵉ partie</a>
+</section>
   <h2 id="personnages" class="section-title">Personnages</h2>
   <div class="cards">
   <a class="card" href="ZraUl_Dossier_Adepte.html"><img src="assets/portraits/zraul.png" alt=""><div class="copy"><b>Zra’Ul</b><span>Archer • Cercle 3</span></div></a>
@@ -116,9 +93,17 @@
 </main>
 <script src="vorkana-reperes.js?v=20261208-recit27"></script>
 <script>
-  document.getElementById('reprise').textContent = VorkanaReperes.date + ' · ' + VorkanaReperes.location;
+  document.getElementById('reprise').textContent = VorkanaReperes.location;
+  document.getElementById('date').textContent=VorkanaReperes.date;
+  if(matchMedia('(min-width:761px)').matches)document.getElementById('recap').open=true;
+  const pj=new URLSearchParams(location.search).get('player');
+  if(/^pj_[0-6]$/.test(pj)){
+    const name=['ZraUl','Kalha','KalZakath','Barbak','Ogunta','Jaskar','GulRak'][Number(pj.slice(-1))];
+    const card=document.querySelector('.card[href^="'+name+'_"]');
+    card.classList.add('current');card.parentElement.prepend(card)
+  }
   document.getElementById('arrival').textContent = VorkanaReperes.summary;
 </script>
-<script src="vorkana-navigation.js?v=20261117"></script>
+<script src="vorkana-navigation.js?v=20261212-voyage"></script>
 </body>
 </html>
