@@ -1,11 +1,14 @@
 {
-  "release": "1.5.4-rc.2",
+  "release": "1.5.4-rc.4",
   "date": "2026-12-14",
   "scope": "Portail de Vorkana · Val-des-Frênes",
   "entry": "index.html",
   "notes": [
     "Menu compact et accès direct à la Carte de Barsaive",
     "Compagnon de voyage 1.5.2 et carte de Barsaive",
-    "Récit 27 et calendrier"
-  ]
+    "Récit 27 et calendrier",
+    "Durées de vol direct en heures et minutes, référence modifiable de 410,38 km en 16 h.",
+    "Adresse permanente du Compagnon avec redirection des anciens favoris."
+  ],
+  "compagnon": "Vorkana_Compagnon_de_voyage.html"
 }
