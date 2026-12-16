@@ -89,7 +89,7 @@ window.VorkanaEntourage=[
     "document": "70cbd80a0dc94e15bed0d389388bf24d"
   },
   {
-    "name": "Riniris Ossamur (tavernier Ork)",
+    "name": "Le tavernier Ossamur (père d’Iliris)",
     "body": [
       "Un véritable moulin à paroles qui semble ne jamais s'énerver même lorsqu'une bagarre se déclenche dans son établissement. Des histoires racontent qu'un jour des voleurs ont déclenché son galaad en blessant l'un de ses 8 enfants depuis ils servent de fertilisant point Rineris connaît tout le monde et saura dire où trouver des objets ou des renseignements sur des sujets particuliers."
     ],
@@ -227,7 +227,7 @@ window.VorkanaEntourage=[
       "Cornes coupées : déshonneur.",
       "Lui parler des Trolls : lui rappeler ce moment douloureux et de déshonneur.",
       "Il n'a pas peur de mourir, mais de mourir sans honneur, il cherche donc à en retrouver, donc très enclin à aider à combattre (les horreurs notamment)",
-      "Tué par Mordom en 1448"
+      "Tué par Mordom en 1442"
     ],
     "image": "assets/entourage/entourage-2-10.png",
     "group": "La Caravane Marchande",

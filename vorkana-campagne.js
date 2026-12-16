@@ -2,98 +2,6 @@
   'use strict';
   const Sync=window.EarthdawnSync;if(!Sync)return;
   const names={pj_0:'Zra’Ul',pj_1:'Kalha',pj_2:'Kal’Zakath',pj_3:'Barbak',pj_4:'Ogunta',pj_5:'Jaskar',pj_6:'Gul’Rak'};
-  const catalog=[
-  {
-    "id": "keltanap-meals",
-    "name": "Repas et provisions fraîches",
-    "category": "Se ravitailler",
-    "status": "available",
-    "stock": null,
-    "price": "À convenir",
-    "note": "Riniris Ossamur et exploitations locales. Petites quantités ; grosse commande à discuter."
-  },
-  {
-    "id": "keltanap-rations",
-    "name": "Rations de route — une journée-personne",
-    "category": "Se ravitailler",
-    "status": "limited",
-    "stock": 21,
-    "price": "À convenir",
-    "note": "Niptorek Lazember, via Riniris. Préparables pour le lendemain : 21 journées-personnes, soit trois jours pour sept PJ. Équipage à compter séparément."
-  },
-  {
-    "id": "keltanap-lodging",
-    "name": "Couchage",
-    "category": "Demander un service",
-    "status": "unknown",
-    "stock": null,
-    "price": "À convenir",
-    "note": "Riniris Ossamur. Places et confort à confirmer."
-  },
-  {
-    "id": "keltanap-fodder",
-    "name": "Fourrage",
-    "category": "Se ravitailler",
-    "status": "available",
-    "stock": null,
-    "price": "À convenir",
-    "note": "Niptorek et exploitations locales. Petites quantités selon les animaux et la durée."
-  },
-  {
-    "id": "keltanap-clothing",
-    "name": "Vêtements simples et raccommodage",
-    "category": "Entretenir son équipement",
-    "status": "limited",
-    "stock": null,
-    "price": "À convenir",
-    "note": "Achane Phelegas. Vêtements aux coupes et teintes austères ; ajustements et réparations."
-  },
-  {
-    "id": "keltanap-tools",
-    "name": "Outils et petites pièces de fer",
-    "category": "Entretenir son équipement",
-    "status": "limited",
-    "stock": null,
-    "price": "À convenir",
-    "note": "Osukanur Têtefroide. Clous, ferrures et quelques outils agricoles ou de fouille. Choix exact au comptoir ; grosses pièces sur commande."
-  },
-  {
-    "id": "keltanap-repairs",
-    "name": "Entretien du chariot et réparations",
-    "category": "Entretenir son équipement",
-    "status": "unknown",
-    "stock": null,
-    "price": "Sur devis",
-    "note": "Osukanur Têtefroide. Armes, outils et chariot : délai selon les pièces et le travail."
-  },
-  {
-    "id": "keltanap-jewelry",
-    "name": "Bijoux modestes et change",
-    "category": "Demander un service",
-    "status": "limited",
-    "stock": null,
-    "price": "À convenir",
-    "note": "Sarum Mazel. Os, plumes, verre, quartz, pierres semi-précieuses et un peu d’argent. Réserve de monnaie limitée."
-  },
-  {
-    "id": "keltanap-potions",
-    "name": "Potions et charmes",
-    "category": "Demander un service",
-    "status": "unknown",
-    "stock": null,
-    "price": "Sur demande",
-    "note": "Umiboth Sebal. Préparations, effets, quantités et délais à discuter en jeu."
-  },
-  {
-    "id": "keltanap-labor",
-    "name": "Porteurs, aide de fouille et transport",
-    "category": "Demander un service",
-    "status": "unknown",
-    "stock": null,
-    "price": "Sur devis",
-    "note": "Contacts du village via Riniris ou Osukanur. Salaire, durée, danger et transport à négocier en jeu."
-  }
-];
   // Référentiel de campagne : valeurs stables, séparées des disponibilités locales.
   const equipmentReference=[
     {id:"dagger",name:"Dague",price:"8 pc",weight:"500 g",status:"Correction de cohérence",note:"Poids unique retenu pour la même arme en mêlée et au jet."},
@@ -166,9 +74,9 @@
     return JSON.parse(JSON.stringify({equipment:equipmentReference,carrying:carryingReference,rules:rulesReference}));
   }
 
-  const MARKET_REVISION="keltanap-1448-28-riag-20261013";
+  const MARKET_REVISION="crete-griffe-1448-16-teayu";
   const WORKFLOW=1;
-  const fresh=()=>({revision:MARKET_REVISION,revisionNumber:0,workflowVersion:WORKFLOW,context:{date:'28 Riag 1448 TH',location:'Keltanap',archived:false,note:'Keltanap fournit surtout de quoi vivre, repartir et entretenir son matériel. Les réserves sont modestes. Pour une commande importante ou un objet particulier, parlez aux habitants. Les prix restent à convenir ; les demandes sont transmises au MJ. Une commande acceptée peut nécessiter un délai de préparation.'},catalog:JSON.parse(JSON.stringify(catalog)),proposals:[],commands:[],updatedAt:''});
+  const fresh=()=>({revision:MARKET_REVISION,revisionNumber:0,workflowVersion:WORKFLOW,context:{date:'16 Teayu 1442 TH',location:'Crête-Griffe',archived:false,note:'Les disponibilités à Crête-Griffe restent à établir avec les artisans et les marchands. Pour une commande importante ou un objet particulier, parlez aux habitants. Les prix restent à convenir ; les demandes sont transmises au MJ. Une commande acceptée peut nécessiter un délai de préparation.'},catalog:[],proposals:[],commands:[],updatedAt:''});
   function migrate(saved){
     let next;
     if(saved?.revision===MARKET_REVISION&&Array.isArray(saved.catalog))next=JSON.parse(JSON.stringify(saved));

@@ -1,16 +1,16 @@
 /* Repères publics validés par le MJ pour la reprise à Val-des-Frênes. Aucune préparation privée. */
 (()=>{'use strict';
 window.VorkanaReperes=Object.freeze({
-  date:'30 Doddul 1448 TH',
+  date:'30 Doddul 1442 TH',
   location:'Val-des-Frênes — Auberge des Trois Frênes',
-  calendar:{year:1448,month:11,day:30},
+  calendar:{year:1442,month:11,day:30},
   session:27,
   sessionTitle:'Les voix que l’on emporte',
   interludeOpen:false,
   sessionState:'Récit 27 en cours · enquête ouverte avant la Veillée des Noms',
   route:'Crête-Griffe → nord des monts du Tylon → Rocheville → Val-des-Frênes → Throal (à venir)',
   travel:'43 jours de route, 3 jours à Rocheville et 5 jours de route : 51 jours écoulés. Le reste du voyage demeure à jouer.',
-  summary:'Après 51 jours de voyage et d’étapes, Vorkana atteint Val-des-Frênes le dernier jour de 1448. L’Auberge des Trois Frênes a brûlé ; le fils de Merith et Tessa ont livré leurs témoignages. La Veillée des Noms approche. L’enquête demeure ouverte. Rang 1 de Légende — 10 500 PL cumulés par adepte.',
+  summary:'Après 51 jours de voyage et d’étapes, Vorkana atteint Val-des-Frênes le dernier jour de 1442. L’Auberge des Trois Frênes a brûlé ; le fils de Merith et Tessa ont livré leurs témoignages. La Veillée des Noms approche. L’enquête demeure ouverte. Rang 1 de Légende — 10 500 PL cumulés par adepte.',
   interlude:'Les nouvelles demandes d’interlude sont fermées pendant le récit 27. Vos demandes et retours précédents restent consultables. Le prochain interlude sera ouvert par le MJ après la partie.',
   events:[
     {m:8,d:3,label:'Naufrage · nuit',text:'Le Luxueux fait naufrage dans la nuit du 3 au 4 Riag.',status:'played'},

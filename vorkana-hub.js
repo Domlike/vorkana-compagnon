@@ -18,6 +18,7 @@ function choosePlayer(destination,label){
  }).join('')+'</div></details>';
 }
 function activityLink(title){
+ if(R.interludeOpen===false)return '<span class="muted">Nouvelles demandes fermées jusqu’à la fin du récit 27.</span>';
  if(gm)return '';
  if(!playerId)return choosePlayer(i=>files[i]+'_Dossier_Adepte.html?activity='+encodeURIComponent(title)+'#notes','Choisir mon personnage pour cette activité');
  const u=new URL(sheet('notes'));u.searchParams.set('activity',title);
@@ -75,9 +76,9 @@ function renderRequests(){
 }
 function renderCalendar(){
  const months=["Strassa","Veltom","Charassa","Rua","Mawag","Gahmil","Raquas","Sollus","Riag","Teayu","Borrum","Doddul"];
- const previous=[['18 Sollus 1448','Voyage vers Throal et premiers échanges avec la Grande Bibliothèque.'],['19–20 Sollus','Préparatifs à Grand-Foire.'],['21–28 Sollus','Voyage vers Rocnoir, arrivée le 28 au soir.'],['29–30 Sollus','Enquête puis sauvetage de Katsika.']];
+ const previous=[['18 Sollus 1442','Voyage vers Throal et premiers échanges avec la Grande Bibliothèque.'],['19–20 Sollus','Préparatifs à Grand-Foire.'],['21–28 Sollus','Voyage vers Rocnoir, arrivée le 28 au soir.'],['29–30 Sollus','Enquête puis sauvetage de Katsika.']];
  const annual=new URL('Calendrier_Vorkana.html',location.href);annual.search=location.search;
- $('view-calendar').innerHTML='<article class="card"><h2>Chronologie</h2><p class="notice">'+esc(R.date)+' · '+esc(R.location)+'.</p><a class="btn" href="'+esc(annual.href)+'">Voir le calendrier annuel</a><div class="timeline" style="margin-top:20px">'+[...R.events].sort((a,b)=>b.m-a.m || b.d-a.d).map(e=>'<article><span class="tag">'+({played:'Joué',current:'Point de reprise',planned:'Prévu'}[e.status])+'</span><h3>'+e.d+' '+months[e.m]+' 1448 — '+esc(e.label)+'</h3><p>'+esc(e.text)+'</p></article>').join('')+previous.reverse().map(([d,t])=>'<article><b>'+esc(d)+'</b><p>'+esc(t)+'</p></article>').join('')+'</div></article>';
+ $('view-calendar').innerHTML='<article class="card"><h2>Chronologie</h2><p class="notice">'+esc(R.date)+' · '+esc(R.location)+'.</p><a class="btn" href="'+esc(annual.href)+'">Voir le calendrier annuel</a><div class="timeline" style="margin-top:20px">'+[...R.events].sort((a,b)=>b.m-a.m || b.d-a.d).map(e=>'<article><span class="tag">'+({played:'Joué',current:'Point de reprise',planned:'Prévu'}[e.status])+'</span><h3>'+e.d+' '+months[e.m]+' 1442 — '+esc(e.label)+'</h3><p>'+esc(e.text)+'</p></article>').join('')+previous.reverse().map(([d,t])=>'<article><b>'+esc(d)+'</b><p>'+esc(t)+'</p></article>').join('')+'</div></article>';
 }
 const availabilityLabels={available:'Disponible',limited:'Limité / sur commande',unavailable:'Indisponible',unknown:'À confirmer'};
 function catalogRows(items){return items.map(item=>`<tr><td><b>${esc(item.name)}</b><br><small>${esc(item.category)}</small></td><td data-label="Disponibilité">${esc(availabilityLabels[item.status])}${item.stock!==null?' · stock '+esc(item.stock):''}</td><td data-label="Prix">${esc(item.price||'À préciser')}</td><td data-label="Précision">${esc(item.note||'')}</td><td>${!gm&&playerId?`<button class="btn small" data-item="${esc(item.id)}">${state.context.archived?'Demander confirmation':'Préparer une demande'}</button>`:''}</td></tr>`).join('');}
@@ -145,6 +146,8 @@ Sync.configure({role:gm?'gm':'player',playerId:gm?'':playerId,name:gm?'MJ':names
 if(gm){Campaign.start(false);state=JSON.parse(JSON.stringify(Campaign.state()));}
 $('hubIdentity').textContent=gm?(preview?'Aperçu joueur : '+(names[playerIndex]||'vue générale'):'Vue MJ — espace commun'):(playerId?'Personnage : '+names[playerIndex]:'Consultation des aides · choisissez un personnage pour vos demandes');
 $('currentInterlude').textContent=R.interlude;
+if($('sessionNow'))$('sessionNow').textContent='Récit '+R.session+' — '+R.sessionTitle+' · '+R.sessionState;
+if($('journeyNow'))$('journeyNow').textContent=R.route+' · '+R.travel;
 $('campaignNow').textContent=R.date+' · '+R.location;
 if(gm){$('previewTools').hidden=false;$('previewPlayer').innerHTML=names.map((n,i)=>'<option value="pj_'+i+'" '+(playerId==='pj_'+i?'selected':'')+'>'+esc(n)+'</option>').join('');$('previewButton').onclick=()=>{const u=new URL(location);u.searchParams.set('preview',$('previewPlayer').value);location.href=u.href;};$('previewExit').hidden=!preview;$('previewExit').onclick=()=>{const u=new URL(location);u.searchParams.delete('preview');location.href=u.href;};}
 window.addEventListener('vorkana-campaign-changed',()=>{if(!gm)return;state=JSON.parse(JSON.stringify(Campaign.state()));renderMarket();renderAvailability();renderRequests();message('État confirmé par le cockpit.');});
