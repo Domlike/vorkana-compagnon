@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.40";
+  const VERSION = "0.40"; // liaison V4
   const PLAYER_NAMES = { pj_0: "Zra’Ul", pj_1: "Kalha", pj_2: "Kal’Zakath", pj_3: "Barbak", pj_4: "Ogunta", pj_5: "Jaskar", pj_6: "Gul’Rak" };
   const LOCAL_KEY = "earthdawn-room-envelope-v033";
   const CONFIG = window.EARTHDAWN_REALTIME_CONFIG || {};
@@ -52,7 +52,12 @@
     remember(envelope.eventId);
     if (!intendedForMe(envelope)) return;
     const payload = { ...(envelope.payload || {}), __earthdawnEnvelope: envelope, __earthdawnTransport: transport };
-    if(window.VorkanaCombatExchange?.acceptSnapshot&&!window.VorkanaCombatExchange.acceptSnapshot(payload))return;
+    const check=state.role==='player'&&payload.linkTicket&&envelope.sender?.role==='gm'&&['earthdawn-cockpit-state','earthdawn-cockpit-hello'].includes(payload.type);
+    if(check){latest=payload.combat?.active?'MJ reçu · round '+Number(payload.combat.round):'MJ reçu · hors combat';lastAt=Date.now();}
+    const warn=note=>{if(check)latest=note;if(check)send({type:'vorkana-link-ack',ticket:payload.linkTicket,kind:'diagnostic',note},{targets:['gm']});};
+    if(window.VorkanaCombatExchange?.acceptSnapshot&&!window.VorkanaCombatExchange.acceptSnapshot(payload)){warn('État ancien');return;}
+    if(check&&(!window.VorkanaSessionAuthority?.ready))warn('Initialisation incomplète');
+    else if(check&&window.VorkanaSessionReference&&payload.sessionReferenceVersion!==window.VorkanaSessionReference.version)warn('Référence différente');
     if (payload.type === "vorkana-receipt") {
       const entry = state.delivery[payload.messageId] || { recipients: {} };
       entry.recipients ||= {};
@@ -69,7 +74,6 @@
   function makeEnvelope(payload, options) {
     const opts = options || {};
     return {
-      roomLabel: (room = state.room) => room === "cale-chaos" ? "Table de Vorkana" : room,
     version: VERSION,
       eventId: (crypto && crypto.randomUUID) ? crypto.randomUUID() : `evt-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       room: state.room,
@@ -86,33 +90,73 @@
   async function sendRemote(envelope) {
     if (!state.remoteChannel) return false;
     try {
-      const result = await state.remoteChannel.send({ type: "broadcast", event: "earthdawn", payload: envelope });
+      const frame={type:'broadcast',event:'earthdawn',payload:envelope};
+      if(envelope.payload?.type==='earthdawn-player-view-render'&&new Blob([JSON.stringify(frame)]).size>195000)return false;
+      const result=await state.remoteChannel.send(frame);
       return result === "ok" || result === undefined;
     } catch (_) { return false; }
   }
   function queueRemote(envelope) {
+    if(state.flushing)state.dirty=true;
     const p=envelope.payload||{};
     // Absolute snapshots and presence probes supersede their older unsent copy.
-    if(['earthdawn-cockpit-state','earthdawn-cockpit-pong','earthdawn-player-ping','earthdawn-player-ready'].includes(p.type))
+    if(p.type==='earthdawn-player-view-render' && state.role==='gm')
+      state.pending=state.pending.filter(e=>e.payload?.type!==p.type);
+    const live=['earthdawn-cockpit-state','earthdawn-cockpit-hello'];
+    if(live.includes(p.type))state.pending=state.pending.filter(e=>!live.includes(e.payload?.type)||JSON.stringify(e.targets)!==JSON.stringify(envelope.targets));
+    if(['earthdawn-player-view-request','earthdawn-cockpit-state','earthdawn-cockpit-pong','earthdawn-player-ping','earthdawn-player-ready'].includes(p.type))
       state.pending=state.pending.filter(e=>e.payload?.type!==p.type||JSON.stringify(e.targets)!==JSON.stringify(envelope.targets));
     if(!state.pending.some(e=>e.eventId===envelope.eventId))state.pending.push(envelope);
     saveMail();
   }
   async function flushRemote() {
     if(state.flushing||!state.remoteChannel||state.status!=='online')return;
-    state.flushing=true;const generation=state.generation;
+    state.flushing=true;state.dirty=false;const generation=state.generation;
     try {
-      for(const envelope of state.pending.slice(0,30)) {
-        if(!await sendRemote(envelope))break;
+      // Preserve journal order, but allow current state and maps to progress independently.
+      const lane=e=>['earthdawn-player-ready','earthdawn-player-view-request','earthdawn-player-ping','vorkana-link-ack','earthdawn-cockpit-state','earthdawn-cockpit-hello'].includes(e.payload?.type)?0:
+        e.payload?.type==='earthdawn-player-view-render'?2:1;
+      const queues=[[],[],[]];
+      for(const e of state.pending)queues[lane(e)].push(e);
+      for(const group of queues)for(const envelope of group.slice(0,30)){
+        if(generation!==state.generation||state.status!=='online')return;
+        if(!state.pending.includes(envelope))continue;
+        if(state.role==='gm' && state.lastBroadcast){
+          const wait=150-(Date.now()-state.lastBroadcast);
+          if(wait>0)await new Promise(r=>setTimeout(r,wait));
+          if(generation!==state.generation||state.status!=='online')return;
+          if(!state.pending.includes(envelope))continue;
+        }
+        state.lastBroadcast=Date.now();
+        const ok=await sendRemote(envelope);
         if(generation!==state.generation)return;
+        if(!ok){
+          emit('vorkana-send-failed',{type:envelope.payload?.type,targets:envelope.targets});
+          if(lane(envelope)===1)break;
+          continue;
+        }
         state.pending=state.pending.filter(e=>e.eventId!==envelope.eventId);saveMail();
       }
-    } finally {if(generation===state.generation)state.flushing=false;}
+    } finally {if(generation===state.generation){state.flushing=false;if(state.dirty)setTimeout(flushRemote,60);}}
   }
   function send(payload, options) {
+    // Views are ephemeral. Never store them in localStorage behind a stale map.
+
+    if(state.role==='player'&&payload.type==='earthdawn-player-view-request'&&!options?.repeat){
+      const token=++attempt;
+      for(const ms of [6500,15500,26000])setTimeout(()=>{
+        if(token!==attempt||typeof playerVisionWin==='undefined'||!playerVisionWin||playerVisionWin.closed)return;
+        if(ms<26000){send(payload,{...options,repeat:true});return;}
+        try{const doc=playerVisionWin.document;if(doc.getElementById('map'))return;
+          const el=doc.createElement('p');el.textContent='V4 · Aucune carte reçue. Salle '+state.room+' · '+state.status+' · '+state.pending.length+' en attente. Vérifiez la ligne de la fiche dans le cockpit.';doc.body.appendChild(el);
+        }catch(_){}
+      },ms);
+    }
     const envelope = makeEnvelope(payload, options);
     remember(envelope.eventId);
-    sendLocal(envelope);
+    if(payload.type==='earthdawn-player-view-render' && state.localChannel){
+      try{state.localChannel.postMessage(envelope);}catch(_){sendLocal(envelope);}
+    }else sendLocal(envelope);
     if (durable(payload)) {
       state.outbox.push(envelope); saveMail();
       if (payload.messageId) { state.delivery[payload.messageId] ||= { recipients: {} }; emit("vorkana-delivery", { messageId: payload.messageId }); }
@@ -130,15 +174,40 @@
   function durable(payload) { return DURABLE_TYPES.has(payload?.type); }
   function identity() { return state.playerId || state.role; }
   function mailKey() { return `vorkana_mail_v035_${state.room}_${identity()}_${encodeURIComponent((location.pathname || 'page').replace(/_Dossier_Adepte\.html$/, '_Dossier_Adepte_V0_33_Connecte.html').replace(/Vorkana_Cercle\.html$/, 'Vorkana_Cercle_V0_33.html'))}`; }
+  let mailWriteRevision = 0;
   function saveMail() {
-    try { localStorage.setItem(mailKey(), JSON.stringify({ outbox: state.outbox, pending: state.pending, delivery: state.delivery, cursor: state.cursor })); }
-    catch (_) { emit("vorkana-storage-error", { note: "Impossible de conserver les envois sur cet appareil." }); }
+    const key = mailKey(), revision = ++mailWriteRevision;
+    const report = error => {
+      if (key === mailKey() && revision === mailWriteRevision)
+        emit("vorkana-storage-result", { source: "Messages en attente", error });
+    };
+    try {
+      const text = JSON.stringify({ outbox: state.outbox, pending: state.pending.filter(e=>!['earthdawn-player-view-render','earthdawn-cockpit-state','earthdawn-cockpit-hello','earthdawn-player-view-request','vorkana-link-ack','earthdawn-cockpit-pong','earthdawn-player-ping','earthdawn-player-ready'].includes(e.payload?.type)), delivery: state.delivery, cursor: state.cursor });
+      if (window.VorkanaMailStorage) {
+        // Report success only when the transaction has actually committed.
+        window.VorkanaMailStorage.ecrire(key, text).then(() => report(), report);
+      } else {
+        localStorage.setItem(key, text);
+        report();
+      }
+    } catch (error) { report(error);emit("vorkana-storage-error",{note:"Impossible de conserver les envois sur cet appareil."}); }
   }
   function loadMail() {
-    let saved = {}; try { saved = JSON.parse(localStorage.getItem(mailKey()) || "{}"); } catch (_) {}
+    let saved;
+    try {
+      const text = window.VorkanaMailStorage
+        ? window.VorkanaMailStorage.lire(mailKey())
+        : localStorage.getItem(mailKey());
+      saved = JSON.parse(text || "{}");
+    } catch (error) {
+      emit("vorkana-storage-result", { source: "Messages en attente", error });
+      throw error; // Never replace an unreadable saved queue with an empty one.
+    }
     state.outbox = Array.isArray(saved.outbox) ? saved.outbox.filter(e => e.room === state.room && durable(e.payload)) : [];
-    state.pending = Array.isArray(saved.pending) ? saved.pending.filter(e => e.room===state.room&&e.sender?.playerId===state.playerId&&e.sender?.role===state.role) : [];
+    state.pending = Array.isArray(saved.pending) ? saved.pending.filter(e => !['earthdawn-player-view-render','earthdawn-cockpit-state','earthdawn-cockpit-hello','earthdawn-player-view-request','vorkana-link-ack','earthdawn-cockpit-pong','earthdawn-player-ping','earthdawn-player-ready'].includes(e.payload?.type)&&e.room===state.room&&e.sender?.playerId===state.playerId&&e.sender?.role===state.role) : [];
     state.delivery = saved.delivery || {}; state.cursor = Number(saved.cursor) || 0;
+    // Migrate the old queue without deleting its original copy.
+    if (window.VorkanaMailStorage) saveMail();
   }
   function memoryStatus(status) { if (state.memory === status) return; state.memory = status; emit("vorkana-memory", { status, pending: state.outbox.length }); }
   function receipt(payload, stage) {
@@ -207,7 +276,7 @@
     const valid=e=>e&&e.room===state.room&&e.sender?.role===state.role&&e.sender?.playerId===state.playerId&&typeof e.eventId==='string';
     const merge=(current,incoming,filter)=>{const result=current.slice(),ids=new Set(current.map(e=>e.eventId));for(const e of Array.isArray(incoming)?incoming:[])if(valid(e)&&filter(e)&&!ids.has(e.eventId)){result.push(e);ids.add(e.eventId);}return result;};
     state.outbox=merge(state.outbox,saved.outbox,e=>durable(e.payload));
-    state.pending=merge(state.pending,saved.pending,()=>true);
+    state.pending=merge(state.pending,saved.pending,e=>!['earthdawn-player-view-render','earthdawn-cockpit-state','earthdawn-cockpit-hello','earthdawn-player-view-request','vorkana-link-ack','earthdawn-cockpit-pong','earthdawn-player-ping','earthdawn-player-ready'].includes(e.payload?.type));
     for(const [id,d] of Object.entries(saved.delivery||{})){
       if(['__proto__','constructor','prototype'].includes(id)||!d||typeof d!=='object')continue;
       const entry=state.delivery[id] ||= {recipients:{}};entry.saved ||= !!d.saved;entry.recipients ||= {};
@@ -342,7 +411,7 @@
   }
   const api = {
     roomLabel: (room = state.room) => room === "cale-chaos" ? "Table de Vorkana" : room,
-    version: VERSION,
+    version: VERSION, liaison: 4,
     configure,
     start,
     setRoom,
@@ -359,6 +428,28 @@
     status: () => ({ role: state.role, playerId: state.playerId, name: state.name, clientId: state.clientId, room: state.room, status: state.status, remote: !!state.remoteChannel, presence: state.presence.slice(), memory: state.memory, pending: new Set([...state.outbox,...state.pending].map(e=>e.eventId)).size })
   };
   window.EarthdawnSync = api;
+  let attempt=0,latest='',lastAt=0;
+  function showLink(){
+    if(state.role!=='player'||typeof document.querySelector!=='function')return;
+    const anchor=document.getElementById('cockpitStatus')||document.getElementById('playerModeStatus')||document.getElementById('page-combat');
+    if(!anchor)return;
+    let badge=document.getElementById('v4-contact');
+    if(!badge){
+      badge=document.createElement('small');badge.id='v4-contact';
+      badge.style.cssText='display:block;width:fit-content;padding:5px 8px;background:#1f3131;color:#ffe4ae;border-radius:4px;font:13px system-ui';
+      if(anchor.id==='page-combat')anchor.prepend(badge);else anchor.after(badge);
+    }
+    const age=lastAt?Math.floor((Date.now()-lastAt)/1000):0;
+    badge.textContent='V4 · '+state.room+' · '+(state.status==='online'?'en ligne':'liaison locale')+' · '+(latest||'aucun état MJ reçu')+(lastAt?' · '+age+' s':'');
+  }
+  setInterval(showLink,3000);
+  window.addEventListener('vorkana-room-changed',()=>{lastAt=0;latest='';showLink();});
+
+  window.addEventListener('earthdawn-sync-message',ev=>{
+    if(state.role!=='player')return;
+    if(ev.detail?.payload?.type==='earthdawn-player-view-render')attempt++;
+  });
+  window.addEventListener('vorkana-room-changed',()=>attempt++);
   setInterval(pumpMail, 5000);
   setInterval(flushRemote, 2500);
 })();
