@@ -185,6 +185,52 @@
     const connected=()=>!!book().encounter&&book().room===room()&&combatFlow().active;
     const find=id=>records().find(r=>r.id===id);
     api.records=records;
+    // V3. Confirm only a snapshot accepted by this sheet. Never echo player values.
+    const receipt=(ticket,fields)=>{
+      if(typeof ticket!=='string'||!/^v3-[a-z0-9-]{1,90}$/.test(ticket))return;
+      try{S.sendToGM({type:'vorkana-link-ack',ticket,playerId:P.playerId,...fields});}catch(_){}
+    };
+    function confirmSheet(d){
+      if(!d.linkTicket)return;
+      const c=combatFlow(),want=d.combat||{};
+      const same=!!c.active===!!want.active&&(!want.active||
+        (book().room===room()&&!!want.encounterId&&book().encounter===want.encounterId&&Number(c.round)===Number(want.round)));
+      receipt(d.linkTicket,{kind:'sheet',received:!!d.runtime,matched:same,round:c.active?Number(c.round):0});
+    }
+    let viewing=null;
+    if(typeof writePlayerVision==='function'){
+      const write=writePlayerVision;
+      writePlayerVision=function(html){
+        const ticket=typeof html==='string'&&html.match(/<!--(v3-[a-z0-9-]+)-->/)?.[1];
+        const ok=write.apply(this,arguments);
+        if(!ticket)return ok;
+        viewing=null;
+        if(!ok){receipt(ticket,{kind:'map',status:'closed'});return ok;}
+        try{
+          const w=playerVisionWin,doc=w.document,el=doc.getElementById('map');
+          if(!el){receipt(ticket,{kind:'map',status:'error'});return ok;}
+          const task=viewing={w,el,ticket,room:room()};
+          const images=Array.from(el.querySelectorAll('img'));
+          const done=status=>{
+            if(viewing!==task||room()!==task.room)return;
+            if(w.closed)status='closed';
+            else if(!el.isConnected||!images.length||images.some(i=>!i.complete||!i.naturalWidth))status='error';
+            receipt(ticket,{kind:'map',status});
+            if(status!=='loaded')viewing=null;
+          };
+          const timer=setTimeout(()=>done('error'),12000);
+          Promise.all(images.map(i=>i.decode())).then(()=>done('loaded'),()=>done('error')).finally(()=>clearTimeout(timer));
+        }catch(_){receipt(ticket,{kind:'map',status:'error'});}
+        return ok;
+      };
+      setInterval(()=>{
+        if(!viewing)return;
+        if(viewing.room!==room()){viewing=null;return;}
+        if(viewing.w.closed||!viewing.el.isConnected){
+          receipt(viewing.ticket,{kind:'map',status:'closed'});viewing=null;
+        }
+      },2000);
+    }
     function newer(d){
       const stamp=d?.exchangeStamp,last=book().stamps[room()];
       if(!stamp)return !last;
@@ -202,6 +248,7 @@
       if(d.exchangeStamp)book().stamps[room()]=copy(d.exchangeStamp);
       if(d.combat?.exchangeVersion){book().encounter=d.combat.encounterId;book().room=room();book().paid=d.combat.paid||{};}
       save();renderStatus();
+      confirmSheet(d);
       if(focus&&previousRound===combatFlow().round&&active===crActiveEntry()?.id){const field=focus.id?document.getElementById(focus.id):[...document.querySelectorAll('#combatPhasePanel [onchange]')].find(e=>e.getAttribute('onchange')===focus.onchange);if(field){field.value=focus.value;field.focus?.();try{field.setSelectionRange(focus.start,focus.end);}catch(_){}}}
       return true;
     };
