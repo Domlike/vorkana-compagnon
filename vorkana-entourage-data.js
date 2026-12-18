@@ -657,5 +657,281 @@ window.VorkanaEntourage=[
       "Il organise des voyages, des relais et des escortes. Il propose aux voyageurs du Luxueux une solution pour rejoindre Jerris."
     ],
     "image": "assets/entourage/crete-griffe-Rethor.png"
+  },
+  {
+    "name": "Daren",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Fils de Merith, il accueille les voyageurs dans le hangar des Trois Frênes.",
+      "Réveillé par les cris, il a trouvé deux squelettes devant la porte. Il a appelé sa mère sans obtenir de réponse."
+    ],
+    "image": "assets/recits/recit27/fils-de-merith.png",
+    "document": "recit-27-les-voix-que-lon-emporte"
+  },
+  {
+    "name": "Tessa Brin-Court",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Messagère itinérante t’skrang, reconnaissable à sa crête cuivrée et à sa sacoche de documents.",
+      "Elle rassemble les témoignages pour qu’on comprenne pourquoi les habitants ont mis le feu à leur propre auberge."
+    ],
+    "image": "assets/recits/recit27/tessa-brin-court.png",
+    "document": "recit-27-les-voix-que-lon-emporte"
+  },
+  {
+    "name": "Bréda Farine-Grise",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Ancienne boulangère naine, elle dirige la cuisine de la Veillée, cuillère en bois à la main.",
+      "Elle a longtemps discuté les recettes de Merith. Elles n’ont jamais réussi à s’entendre sur la quantité de sel dans la soupe."
+    ],
+    "image": "assets/entourage/val-des-frenes-veillee.png",
+    "panel": 0
+  },
+  {
+    "name": "Orvok Deux-Hivers",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Ancien conducteur de caravanes ork au bonnet rouille et à la moustache blanche.",
+      "Il connaît les routes de Barsaive. D’un récit à l’autre, les distances qu’il a parcourues ont tendance à s’allonger."
+    ],
+    "image": "assets/entourage/val-des-frenes-veillee.png",
+    "panel": 1
+  },
+  {
+    "name": "Nélie",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Fillette à l’écharpe jaune, chargée de compter les convives et de trouver assez d’écuelles.",
+      "Elle a toujours une bonne raison de venir poser une question aux voyageurs."
+    ],
+    "image": "assets/entourage/val-des-frenes-veillee.png",
+    "panel": 2
+  },
+  {
+    "name": "Tilo",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Jeune collectionneur de curiosités, il rêve de prendre la route avec des aventuriers.",
+      "Sa plus précieuse trouvaille est une grosse clé nouée d’un ruban rouge."
+    ],
+    "image": "assets/entourage/val-des-frenes-veillee.png",
+    "panel": 3
+  },
+  {
+    "name": "Merith",
+    "group": "Val-des-Frênes",
+    "body": [
+      "L’aubergiste des Trois Frênes, morte la nuit du drame. Les habitués se souviennent de son hospitalité.",
+      "Daren, son fils, tient désormais le relais. C’est la première Veillée des Noms que le village passe sans elle."
+    ],
+    "document": "recit-27-les-voix-que-lon-emporte"
+  },
+  {
+    "name": "Hobris",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Voisin du four communal. Il faisait partie des villageois venus au secours des voyageurs."
+    ]
+  },
+  {
+    "name": "Maëra",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Élémentaliste humaine. Sa robe orange est ornée de feuilles et de flammes."
+    ]
+  },
+  {
+    "name": "Ilwen",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Tisserande elfe et mère de famille. Elle participe aux préparatifs de la salle commune."
+    ]
+  },
+  {
+    "name": "Darel",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Habitant de Val-des-Frênes, présent dans la cour lors de la confrontation avec le sorcier."
+    ]
+  },
+  {
+    "name": "Salia",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Aide de Valris. Elle a participé aux soins des blessés de l’auberge."
+    ]
+  },
+  {
+    "name": "Valris",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Jeune questrice de Garlen qui a soigné les rescapés des Trois Frênes."
+    ]
+  },
+  {
+    "name": "Pim",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Petit Ork de six ans, les doigts noircis de charbon. Les bras de Barbak le fascinent."
+    ]
+  },
+  {
+    "name": "Beldren",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Charpentier nain du village. Il suffit de lui parler d’une porte qui ferme mal pour le voir sortir ses outils."
+    ]
+  },
+  {
+    "name": "Dorma",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Naine âgée, amatrice de paris et de jeux de dés. Elle laisse volontiers son adversaire choisir entre ses deux dés."
+    ]
+  },
+  {
+    "name": "Korren",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Éleveur humain. Depuis l’incendie, il se méfie des ennuis que les voyageurs peuvent laisser derrière eux."
+    ]
+  },
+  {
+    "name": "Séliane, l’apprentie meunière",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Jeune humaine du moulin, avide de récits de voyage. Elle aimerait découvrir Throal."
+    ]
+  },
+  {
+    "name": "Marda, la fermière",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Fermière orke et mère de famille. Elle aime les défis et les concours de la Veillée."
+    ]
+  },
+  {
+    "name": "Vérisse",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Couturière elfe du village, attentive aux bonnes manières et aux histoires de cœur."
+    ]
+  },
+  {
+    "name": "Rilak",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Jeune Ork de seize ans, impatient de montrer aux aventuriers qu’il serait de taille à prendre la route."
+    ]
+  },
+  {
+    "name": "Eline Varelle",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Roulière humaine de passage avec son jeune frère Tovin. Elle connaît bien les airs que chantent les gens de la route."
+    ]
+  },
+  {
+    "name": "Tovin",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Frère cadet d’Eline Varelle. Il lui suffit de quelques mesures pour retenir un refrain."
+    ]
+  },
+  {
+    "name": "L’armurier",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Artisan de Val-des-Frênes à qui les voyageurs s’adressent pour leurs armes."
+    ]
+  },
+  {
+    "name": "Le fils du meunier",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Il travaille près du cours d’eau et peut aider les voyageurs à trouver un cheval de bât."
+    ]
+  },
+  {
+    "name": "Le charron",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Son atelier, au sud-est du village, accueille les attelages qui ont besoin d’une réparation."
+    ]
+  },
+  {
+    "name": "L’artisan de la Veillée",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Un habitué du hangar qui s’intéresse de près aux matériaux et au travail des bâtisseurs."
+    ]
+  },
+  {
+    "name": "Le voisin de l’auberge",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Il estime que les voyageurs rescapés doivent encore des explications au village."
+    ]
+  },
+  {
+    "name": "Le témoin de l’entrée",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Un villageois qui a vu les deux morts-vivants en armes devant la porte des Trois Frênes."
+    ]
+  },
+  {
+    "name": "Le témoin dans la cour",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Parmi les habitants rassemblés dehors, il a suivi des yeux ce qui se passait au-dessus du toit."
+    ]
+  },
+  {
+    "name": "Le voyageur t’skrang",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Riche client des Trois Frênes, vêtu d’écarlate et d’or. Il voyageait à cheval avec un garde du corps."
+    ]
+  },
+  {
+    "name": "Le garde du corps t’skrang",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Compagnon de route du voyageur en écarlate. De petite carrure, il veillait sur son maître."
+    ]
+  },
+  {
+    "name": "L’Ork blessé",
+    "group": "Val-des-Frênes",
+    "body": [
+      "L’un des trois rescapés de l’auberge, selon le témoignage de Tessa."
+    ],
+    "document": "recit-27-les-voix-que-lon-emporte"
+  },
+  {
+    "name": "Le jeune rescapé",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Jeune humain blessé. Tessa l’a vu protéger l’homme plus âgé pendant leur fuite."
+    ],
+    "document": "recit-27-les-voix-que-lon-emporte"
+  },
+  {
+    "name": "L’homme plus âgé",
+    "group": "Val-des-Frênes",
+    "body": [
+      "Troisième rescapé des Trois Frênes. Le jeune homme l’a aidé à se mettre à l’abri."
+    ],
+    "document": "recit-27-les-voix-que-lon-emporte"
+  },
+  {
+    "name": "Le sorcier tatoué",
+    "group": "Val-des-Frênes",
+    "body": [
+      "L’homme à la fenêtre des Trois Frênes. Les témoins comparent les tatouages de son visage à une tête de mort."
+    ],
+    "document": "recit-27-les-voix-que-lon-emporte"
   }
 ];
