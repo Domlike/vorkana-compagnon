@@ -1878,10 +1878,10 @@ body{background:#0d1511}.content{background:#0d1511}.identity-page{box-shadow:0 
 </style>
 <script src="vorkana-runtime-publications.js?v=4b59e94ed447cc6e"></script><script src="vorkana-runtime.js?v=20260919-general"></script><script type="application/json" id="vorkana-published-updates">[]</script><script src="vorkana-published.js?v=20260918"></script>
 <script src="earthdawn-realtime-config.js"></script>
-<script src="earthdawn-sync.js?v=0.40.0"></script>
+<script src="earthdawn-sync.js?v=ed3-20261223"></script>
 <meta name="vorkana-progression-version" content="0.49.0">
 <script src="vorkana-reperes.js?v=recit27-hameau"></script></head>
-<body><div class="app">
+<body><div class="ed3-conversion" role="note" style="background:#35251e;color:white;padding:8px">ED3 · Conversion · Karma 19 → 4 · +150 PL disponibles</div><div class="app">
 <aside>
 <div class="brand vorkana-brand"><img src="assets/illustrations/medaillon_vorkana.png" alt="Symbole de Vorkana"><div><small>Prélude à la Guerre</small><b>Dossier d’Adepte</b><span id="fileNameLabel">Zra’Ul</span></div></div>
 <nav id="nav">
@@ -1925,7 +1925,7 @@ body{background:#0d1511}.content{background:#0d1511}.identity-page{box-shadow:0 
     <div class="global-karma-core">
       <span class="global-health-label">Karma</span>
       <div class="global-karma-track" aria-label="Jauge de Karma"><span id="globalKarmaFill" class="global-karma-fill"></span></div>
-      <b id="globalKarmaValue">19 / 25</b>
+      <b id="globalKarmaValue">…</b>
     </div>
     <div class="global-recovery-mini">
       <span>Tests de récupération</span>
@@ -2334,7 +2334,7 @@ body{background:#0d1511}.content{background:#0d1511}.identity-page{box-shadow:0 
         </label>
       </div>
 
-      <div id="spendPreview" class="spend-preview"></div>
+      <div id="ed3Ritual" hidden><label>Jour du rituel dans la campagne <input id="ed3Day" placeholder="Jour, mois, année TH" onchange="document.getElementById('ed3Done').checked=false;renderSpendPreview()"></label><label><input id="ed3Done" type="checkbox" onchange="renderSpendPreview()"> Rituel de 30 minutes accompli</label></div><div id="spendPreview"  class="spend-preview"></div>
 
       <div class="spend-actions">
         <button id="addProgressionProposal" class="prog-btn">Ajouter à la préparation</button>
@@ -2494,7 +2494,7 @@ body{background:#0d1511}.content{background:#0d1511}.identity-page{box-shadow:0 
       <div><span class="section-number">01</span><h3>Talents actuels</h3></div>
       <p>L’ossature de la Discipline et les choix personnels de Zra’Ul.</p>
     </div>
-    <div id="talents"></div>
+    <details class="discipline-reference"><summary>Repères ED3 · talents et compétences</summary><p><b>Deuxième tir (compétence)</b> · Action simple, 2 efforts. Tir supplémentaire au cours du même round. Tester Dextérité + rang de la compétence.</p><p><b>Désarmement (compétence)</b> · Une réussite projette l’arme à une distance égale au tiers du rang en mètres selon le guide français.</p><p><b>Rituel de Karma</b> · Rituel de 30 minutes. Chaque point coûte 10 PL. Respecter le rang quotidien et le plafond du personnage.</p><p><b>Sprint</b> · Action simple, 1 Karma et 1 effort. Ajouter le rang en mètres au déplacement du round, sans jet et sans doubler ce bonus en course. Incompatible avec les autres talents de déplacement.</p><p><b>Anticipation</b> · Action simple, 1 effort. Agir avant les adversaires visés. Perception + rang contre leur Défense magique. Jusqu’à rang adversaires. En cas de succès, ajouter le rang à la Défense physique contre les adversaires concernés jusqu’à la fin du round.</p></details><div id="talents"></div>
   </section>
 
   <section class="discipline-section specializations-section">
@@ -2668,7 +2668,13 @@ body{background:#0d1511}.content{background:#0d1511}.identity-page{box-shadow:0 
       <div><small>DEX encombrée</small><b id="gearEncDex">16</b></div>
       <div><small>Objets sans poids</small><b id="gearUnknownWeight">—</b></div>
     </div>
-    <div id="gearEncumbranceNote" class="equipment-rule-note"></div>
+    <div id="gearEncumbranceNote" class="equipment-rule-note"></div><details class="discipline-reference" id="ed3Threads"><summary><b>Objets à filaments · préparer un tissage</b></summary>
+<p>Identifier l’objet, puis découvrir la connaissance-clef et accomplir l’éventuel acte requis. Le MJ confirme le rang accessible. Les pouvoirs déjà acquis restent actifs.</p>
+<p>Le meilleur rang de Tissage limite à la fois le nombre de filaments permanents actifs et le rang de chacun. Les filaments de sorts ne comptent pas ici. Une amélioration remplace le rang précédent.</p>
+<label>Rang visé <select onchange="ed3ThreadPreview(this)" id="ed3Rank"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option></select></label>
+<label>Coût de l’objet <select id="ed3Tier" onchange="ed3ThreadPreview(this)"><option value="">À vérifier</option><option value="0">Novice</option><option value="1">Compagnon</option><option value="2">Gardien</option><option value="3">Maître</option></select></label>
+<p id="ed3Preview" aria-live="polite"></p>
+<p>En cas d’échec, les PL restent affectés à ce rang. Réessayer le lendemain, ou dépenser un test de récupération pour recommencer le jour même. Ne pas payer deux fois. Cet aperçu ne modifie aucun objet ni aucun solde.</p></details>
   </div>
 
   <div class="equipment-layout">
@@ -2888,14 +2894,24 @@ body{background:#0d1511}.content{background:#0d1511}.identity-page{box-shadow:0 
 </section>
 </div></main></div>
 
-<script src="vorkana-progression.js?v=20261003-session"></script>
+<script src="vorkana-progression.js?v=ed3-20261223"></script>
 <script>
 "use strict";
-const P={"schemaVersion":"0.1","playerId":"pj_0","characterId":"zraul","name":"Zra’Ul","usualName":"Zra’Ul","fullName":"Zra’Ul","player":"Nathalie","people":"T’skrang","discipline":"Archer","circle":3,"age":22,"birth":"2 Teayu 1419 TH","origin":"Tardim","physical":{"heightM":1.78,"weightKgIndicative":93,"tailLengthM":1.85},"legend":{"total":10500,"spent":6930,"available":3570,"rank":1},"mentor":"Pitrak de Tardim","traits":["Vantard","Perspicace","Protecteur","Discipliné","Grand cœur"],"role":"Conteur et chroniqueur de l’ancien groupe de Tardim","attributes":{"Dextérité":{"value":16,"step":7,"dice":"D12"},"Force":{"value":12,"step":5,"dice":"D8"},"Constitution":{"value":15,"step":6,"dice":"D10"},"Perception":{"value":16,"step":7,"dice":"D12"},"Volonté":{"value":12,"step":5,"dice":"D8"},"Charisme":{"value":11,"step":5,"dice":"D8"}},"combat":{"initiative":{"step":7,"dice":"D12"},"defenses":{"physical":9,"physicalWithAnticipation":11,"magical":9,"social":7},"armor":{"physical":4,"mystical":1,"label":"Cuir rembourré"},"health":{"unconscious":50,"death":62,"woundThreshold":10,"permanentDamage":0,"permanentSources":[],"enduranceDeath":6,"enduranceUnconscious":5},"recovery":{"maxPerDay":3,"step":6,"dice":"D10"},"movement":{"combat":32,"run":64},"balance":{"step":7,"dice":"D12"},"karma":{"current":19,"max":25,"step":4,"dice":"D6"},"actions":[{"id":"bow","label":"Iontach — Arme de tir","type":"attack","attackStep":11,"attackDice":"D10+D8","damageStep":10,"damageDice":"D10+D6","range":"80 / 160 / 320 m","karma":"optional","effort":0},{"id":"bow_reinforced","label":"Iontach — flèche renforcée","type":"attack","attackStep":11,"attackDice":"D10+D8","damageStep":11,"damageDice":"D10+D8","range":"80 / 160 / 320 m","karma":"optional","effort":0,"note":"Utiliser uniquement avec une flèche renforcée de Kalha : +1 niveau de dommages, aucun bonus au test d’attaque."},{"id":"second_shot","label":"Iontach — Deuxième tir","type":"attack","attackStep":8,"attackDice":"2D6","damageStep":10,"damageDice":"D10+D6","range":"80 / 160 / 320 m","karma":"no","effort":2},{"id":"second_shot_reinforced","label":"Iontach — deuxième tir, flèche renforcée","type":"attack","attackStep":8,"attackDice":"2D6","damageStep":11,"damageDice":"D10+D8","range":"80 / 160 / 320 m","karma":"no","effort":2,"note":"Utiliser uniquement avec une flèche renforcée de Kalha."},{"id":"sure_shot","label":"Iontach — Tir infaillible","type":"attack","attackStep":10,"attackDice":"D10+D6","damageStep":10,"damageDice":"D10+D6","range":"80 / 160 / 320 m","karma":"required","effort":0},{"id":"throw","label":"Dague de jet","type":"attack","attackStep":9,"attackDice":"D8+D6","damageStep":7,"damageDice":"D12","range":"15 / 25 / 30 m","karma":"optional","effort":0},{"id":"sword","label":"Épée naine","type":"attack","attackStep":7,"attackDice":"D12","damageStep":8,"damageDice":"2D6","range":"Contact","karma":"no","effort":0},{"id":"tail","label":"Attaque caudale","type":"attack","attackStep":7,"attackDice":"D12","damageStep":5,"damageDice":"D8","range":"Contact","karma":"no","effort":0,"note":"Si elle est la seule attaque du round, aucun malus −2 de l’option offensive."},{"id":"disarm","label":"Désarmement","type":"effect","attackStep":8,"attackDice":"2D6","damageStep":null,"damageDice":null,"range":"Contact","karma":"no","effort":1}],"reactions":[{"id":"dodge","label":"Esquive","rank":4,"step":11,"dice":"D10+D8","effort":1,"usesPerRound":4}]},"talentsKnown":[{"circle":1,"name":"Arme de tir","rank":4,"step":11,"dice":"D10+D8","discipline":true,"action":true,"karma":"possible"},{"circle":1,"name":"Esquive","rank":4,"step":11,"dice":"D10+D8","discipline":false,"action":false,"effort":1},{"circle":1,"name":"Flèche de direction","rank":2,"step":9,"dice":"D8+D6","discipline":true,"action":true,"karma":"obligatoire","effort":2},{"circle":1,"name":"Marque mystique","rank":3,"step":10,"dice":"D10+D6","discipline":true,"action":true,"karma":"possible","effort":1},{"circle":1,"name":"Rituel de Karma","rank":1,"step":null,"dice":"—","discipline":false,"action":false},{"circle":1,"name":"Tir infaillible","rank":3,"step":10,"dice":"D10+D6","discipline":true,"action":true,"karma":"obligatoire"},{"circle":2,"name":"Arme de jet","rank":2,"step":9,"dice":"D8+D6","discipline":true,"action":true},{"circle":2,"name":"Endurance","rank":4,"step":null,"dice":"—","discipline":false,"action":false},{"circle":2,"name":"Sprint","rank":4,"step":11,"dice":"D10+D8","discipline":false,"action":false,"effort":1},{"circle":3,"name":"Anticipation","rank":2,"step":9,"dice":"D8+D6","discipline":true,"action":false,"effort":1},{"circle":3,"name":"Première impression","rank":3,"step":8,"dice":"2D6","discipline":false,"action":true}],"skills":[{"name":"Connaissance : Sciences des créatures","rank":1,"step":8,"dice":"2D6"},{"name":"Connaissance : Sciences des Disciplines","rank":1,"step":8,"dice":"2D6"},{"name":"Art : Troubadour","rank":1,"step":6,"dice":"D10"},{"name":"Sang-froid","rank":1,"step":6,"dice":"D10","effort":1},{"name":"Don des langues","rank":2,"step":9,"dice":"D8+D6"},{"name":"Désarmement","rank":1,"step":8,"dice":"2D6","effort":1},{"name":"Deuxième tir","rank":1,"step":8,"dice":"2D6","effort":2},{"name":"Lecture et écriture","rank":1,"step":8,"dice":"2D6"}],"languages":{"spoken":["throalique","t’skrang"],"written":["throalique"]},"resources":{"money":{"gold":44,"silver":9,"copper":0,"confirmed":true},"arrows":35,"items":["Iontach — arc de guerre elfique","Épée naine","Dague de jet","Armure de cuir rembourrée","Carquois","Sac de voyage","Carnet de récits","Cordes d’arc et équipement courant"]},"relationships":[{"name":"Wig’Dan","relation":"Frère jumeau issu du même œuf"},{"name":"Pitrak et son épouse","relation":"Figures parentales de substitution"},{"name":"Le groupe actuel","relation":"Cercle qu’il protège avec fierté et discipline"}],"historyHighlights":["Né à Tardim ; frère jumeau de Wig’Dan.","Chroniqueur flamboyant des premières explorations de Tardim.","Témoin des tensions théranes et des crises de 1442.","A participé à l’enquête sur la Réflexion du Lotus.","A rejoint le groupe ork à Grand-Foire.","A mémorisé avec Jaskar « Le Fleuve garde les Noms ».","À Rocnoir, a gagné l’attention de M’rok et participé au sauvetage de Katsika."],"snapshot":{"label":"Dernier point certain avant la branche de cale","status":"provisional_until_cale_branch_played","karma":19,"damage":0,"wounds":0,"recoveriesUsed":0,"arrows":35,"stunDamage":0},"visibility":{"playerSafe":true,"gmSecretsIncluded":false,"notes":"Aucune vérité MJ cachée, horloge PNJ ou information non révélée n’est incluse."},"halfMagic":{"rank":2,"step":9,"dice":"D8+D6","text":"Identifier arcs, arbalètes, flèches et carreaux comme œuvre d’un Archer ou d’un artisan spécifique ; déterminer l’usage prévu d’une flèche ou d’un carreau."},"uiSemanticPalette":{"attribute":"#5b9bd5","talent":"#9aacc0","specialization":"#b39ad0","skill":"#d2ae5d","thread":"#7eaa7e","karma":"#8fc46d","magic":"#bfe2ae","wound":"#ff5b4d","player":"#111111","gm":"#b79249"},"campaignRewards":[{"id":"luxueux-1448-04-riag","label":"Le Luxueux — aventure achevée","date":"4 Riag 1442 TH","legendPoints":1400,"silverTotal":160,"coins":{"gold":10,"silver":60,"copper":0},"payment":"10 PO et 60 PA par personnage : règlement total de 160 PA, compté une seule fois"},{"id":"crete-griffe-1448-28-riag","label":"Crête-Griffe et trajet vers Keltanap","date":"28 Riag 1442 TH","legendPoints":315},{"id":"kelpoya-1448-16-teayu","label":"Keltanap et Kelpoya","date":"16 Teayu 1442 TH","legendPoints":1100},{"id":"recit27-partie1-20261206","label":"Les voix que l’on emporte — récit 27, première partie","sessionDate":"2026-12-06","legendPoints":400}],"publishedChanges":[{"id":"achat-fleches-zraul-20261010","label":"20 flèches ordinaires, +10 % sans marchandage","silverCost":27.5,"quantity":20},{"id":"interlude-20261204-cloture-v1","label":"Clôture des quatre semaines à Crête-Griffe","copperCost":745,"moneyStatus":"applied"}],"location":"Crête-Griffe"}, TC=[[1,100,200,300,500,200,800],[2,200,300,500,800,300,1300],[3,300,500,800,1300,500,2100],[4,500,800,1300,2100,800,3400],[5,800,1300,2100,3400,1300,5500],[6,1300,2100,3400,5500,2100,null],[7,2100,3400,5500,8900,3400,null],[8,3400,5500,8900,14400,5500,null],[9,5500,8900,14400,23300,8900,null],[10,8900,14400,23300,37700,14400,null],[11,14400,23300,37700,61000,23300,null],[12,23300,37700,61000,98700,37700,null],[13,37700,61000,98700,159700,61000,null],[14,61000,98700,159700,258400,98700,null],[15,98700,159700,258400,418100,159700,null]], CC=[[1,100],[2,200],[3,300],[4,500],[5,800],[6,1000],[7,1500],[8,2000],[9,2500],[10,3500],[11,5000],[12,7500],[13,10000],[14,15000],[15,20000]];
-const STORE="earthdawn_player_zraul_v0_2_dossier";
+const P={"schemaVersion":"0.1","playerId":"pj_0","characterId":"zraul","name":"Zra’Ul","usualName":"Zra’Ul","fullName":"Zra’Ul","player":"Nathalie","people":"T’skrang","discipline":"Archer","circle":3,"age":22,"birth":"2 Teayu 1419 TH","origin":"Tardim","physical":{"heightM":1.78,"weightKgIndicative":93,"tailLengthM":1.85},"legend":{"total":10500,"spent":6930,"available":3720,"rank":1},"mentor":"Pitrak de Tardim","traits":["Vantard","Perspicace","Protecteur","Discipliné","Grand cœur"],"role":"Conteur et chroniqueur de l’ancien groupe de Tardim","attributes":{"Dextérité":{"value":16,"step":7,"dice":"D12"},"Force":{"value":12,"step":5,"dice":"D8"},"Constitution":{"value":15,"step":6,"dice":"D10"},"Perception":{"value":16,"step":7,"dice":"D12"},"Volonté":{"value":12,"step":5,"dice":"D8"},"Charisme":{"value":11,"step":5,"dice":"D8"}},"combat":{"initiative":{"step":7,"dice":"D12"},"defenses":{"physical":10,"physicalWithAnticipation":12,"magical":9,"social":7},"armor":{"physical":4,"mystical":1,"label":"Cuir rembourré"},"health":{"unconscious":50,"death":62,"woundThreshold":10,"permanentDamage":0,"permanentSources":[],"enduranceDeath":6,"enduranceUnconscious":5},"recovery":{"maxPerDay":3,"step":6,"dice":"D10"},"movement":{"combat":12,"run":24},"balance":{"step":7,"dice":"D12"},"karma":{"current":4,"max":4,"step":4,"dice":"D6"},"actions":[{"id":"bow","label":"Iontach — Arme de tir","type":"attack","attackStep":11,"attackDice":"D10+D8","damageStep":10,"damageDice":"2D8","range":"2–48 m / 49–96 m","karma":"optional","effort":0},{"id":"bow_reinforced","label":"Iontach — flèche renforcée","type":"attack","attackStep":11,"attackDice":"D10+D8","damageStep":11,"damageDice":"D10+D8","range":"2–48 m / 49–96 m","karma":"optional","effort":0,"note":"Utiliser uniquement avec une flèche renforcée de Kalha : +1 niveau de dommages, aucun bonus au test d’attaque."},{"id":"second_shot","label":"Iontach — Deuxième tir","type":"attack","attackStep":8,"attackDice":"2D6","damageStep":10,"damageDice":"2D8","range":"2–48 m / 49–96 m","karma":"no","effort":2},{"id":"second_shot_reinforced","label":"Iontach — deuxième tir, flèche renforcée","type":"attack","attackStep":8,"attackDice":"2D6","damageStep":11,"damageDice":"D10+D8","range":"2–48 m / 49–96 m","karma":"no","effort":2,"note":"Utiliser uniquement avec une flèche renforcée de Kalha."},{"id":"sure_shot","label":"Iontach — Tir infaillible","type":"attack","attackStep":10,"attackDice":"2D8","damageStep":10,"damageDice":"2D8","range":"2–48 m / 49–96 m","karma":"required","effort":0},{"id":"throw","label":"Dague de jet","type":"attack","attackStep":9,"attackDice":"D8+D6","damageStep":7,"damageDice":"D12","range":"2–16 m / 17–32 m","karma":"optional","effort":0},{"id":"sword","label":"Épée naine","type":"attack","attackStep":7,"attackDice":"D12","damageStep":8,"damageDice":"2D6","range":"Contact","karma":"no","effort":0},{"id":"tail","label":"Attaque caudale","type":"attack","attackStep":7,"attackDice":"D12","damageStep":5,"damageDice":"D8","range":"Contact","karma":"no","effort":0,"note":"Si elle est la seule attaque du round, aucun malus −2 de l’option offensive."},{"id":"disarm","label":"Désarmement","type":"effect","attackStep":8,"attackDice":"2D6","damageStep":null,"damageDice":null,"range":"Contact","karma":"no","effort":1}],"reactions":[{"id":"dodge","label":"Esquive","rank":4,"step":11,"dice":"D10+D8","effort":1,"usesPerRound":4}]},"talentsKnown":[{"circle":1,"name":"Arme de tir","rank":4,"step":11,"dice":"D10+D8","discipline":true,"action":true,"karma":"possible"},{"circle":1,"name":"Esquive","rank":4,"step":11,"dice":"D10+D8","discipline":false,"action":false,"effort":1},{"circle":1,"name":"Flèche de direction","rank":2,"step":9,"dice":"D8+D6","discipline":true,"action":true,"karma":"obligatoire","effort":2},{"circle":1,"name":"Marque mystique","rank":3,"step":10,"dice":"2D8","discipline":true,"action":true,"karma":"possible","effort":1},{"circle":1,"name":"Rituel de Karma","rank":1,"step":null,"dice":"—","discipline":false,"action":false},{"circle":1,"name":"Tir infaillible","rank":3,"step":10,"dice":"2D8","discipline":true,"action":true,"karma":"obligatoire"},{"circle":2,"name":"Arme de jet","rank":2,"step":9,"dice":"D8+D6","discipline":true,"action":true},{"circle":2,"name":"Endurance","rank":4,"step":null,"dice":"—","discipline":false,"action":false},{"circle":2,"name":"Sprint","rank":4,"step":11,"dice":"D10+D8","discipline":false,"action":false,"effort":1},{"circle":3,"name":"Anticipation","rank":2,"step":9,"dice":"D8+D6","discipline":true,"action":false,"effort":1},{"circle":3,"name":"Première impression","rank":3,"step":8,"dice":"2D6","discipline":false,"action":true}],"skills":[{"name":"Connaissance : Sciences des créatures","rank":1,"step":8,"dice":"2D6"},{"name":"Connaissance : Sciences des Disciplines","rank":1,"step":8,"dice":"2D6"},{"name":"Art : Troubadour","rank":1,"step":6,"dice":"D10"},{"name":"Sang-froid","rank":1,"step":6,"dice":"D10","effort":1},{"name":"Don des langues","rank":2,"step":9,"dice":"D8+D6"},{"name":"Désarmement","rank":1,"step":8,"dice":"2D6","effort":1},{"name":"Deuxième tir","rank":1,"step":8,"dice":"2D6","effort":2},{"name":"Lecture et écriture","rank":1,"step":8,"dice":"2D6"}],"languages":{"spoken":["throalique","t’skrang"],"written":["throalique"]},"resources":{"money":{"gold":44,"silver":9,"copper":0,"confirmed":true},"arrows":35,"items":["Iontach — arc de guerre elfique","Épée naine","Dague de jet","Armure de cuir rembourrée","Carquois","Sac de voyage","Carnet de récits","Cordes d’arc et équipement courant"]},"relationships":[{"name":"Wig’Dan","relation":"Frère jumeau issu du même œuf"},{"name":"Pitrak et son épouse","relation":"Figures parentales de substitution"},{"name":"Le groupe actuel","relation":"Cercle qu’il protège avec fierté et discipline"}],"historyHighlights":["Né à Tardim ; frère jumeau de Wig’Dan.","Chroniqueur flamboyant des premières explorations de Tardim.","Témoin des tensions théranes et des crises de 1442.","A participé à l’enquête sur la Réflexion du Lotus.","A rejoint le groupe ork à Grand-Foire.","A mémorisé avec Jaskar « Le Fleuve garde les Noms ».","À Rocnoir, a gagné l’attention de M’rok et participé au sauvetage de Katsika."],"snapshot":{"label":"Dernier point certain avant la branche de cale","status":"provisional_until_cale_branch_played","karma":4,"damage":0,"wounds":0,"recoveriesUsed":0,"arrows":35,"stunDamage":0},"visibility":{"playerSafe":true,"gmSecretsIncluded":false,"notes":"Aucune vérité MJ cachée, horloge PNJ ou information non révélée n’est incluse."},"halfMagic":{"rank":2,"step":9,"dice":"D8+D6","text":"Identifier arcs, arbalètes, flèches et carreaux comme œuvre d’un Archer ou d’un artisan spécifique ; déterminer l’usage prévu d’une flèche ou d’un carreau."},"uiSemanticPalette":{"attribute":"#5b9bd5","talent":"#9aacc0","specialization":"#b39ad0","skill":"#d2ae5d","thread":"#7eaa7e","karma":"#8fc46d","magic":"#bfe2ae","wound":"#ff5b4d","player":"#111111","gm":"#b79249"},"campaignRewards":[{"id":"luxueux-1448-04-riag","label":"Le Luxueux — aventure achevée","date":"4 Riag 1442 TH","legendPoints":1400,"silverTotal":160,"coins":{"gold":10,"silver":60,"copper":0},"payment":"10 PO et 60 PA par personnage : règlement total de 160 PA, compté une seule fois"},{"id":"crete-griffe-1448-28-riag","label":"Crête-Griffe et trajet vers Keltanap","date":"28 Riag 1442 TH","legendPoints":315},{"id":"kelpoya-1448-16-teayu","label":"Keltanap et Kelpoya","date":"16 Teayu 1442 TH","legendPoints":1100},{"id":"recit27-partie1-20261206","label":"Les voix que l’on emporte — récit 27, première partie","sessionDate":"2026-12-06","legendPoints":400}],"publishedChanges":[{"id":"achat-fleches-zraul-20261010","label":"20 flèches ordinaires, +10 % sans marchandage","silverCost":27.5,"quantity":20},{"id":"interlude-20261204-cloture-v1","label":"Clôture des quatre semaines à Crête-Griffe","copperCost":745,"moneyStatus":"applied"}],"location":"Crête-Griffe","migrationED3":{"id":"ED3-20261222-zraul","initial":19,"rituel":1,"plafond":4,"excedent":15,"remboursement":150,"avant":3570,"apres":3720},"carryCapacity":48,"liftCapacity":95}, TC=[[1,100,200,300,500,200,800],[2,200,300,500,800,300,1300],[3,300,500,800,1300,500,2100],[4,500,800,1300,2100,800,3400],[5,800,1300,2100,3400,1300,5500],[6,1300,2100,3400,5500,2100,null],[7,2100,3400,5500,8900,3400,null],[8,3400,5500,8900,14400,5500,null],[9,5500,8900,14400,23300,8900,null],[10,8900,14400,23300,37700,14400,null],[11,14400,23300,37700,61000,23300,null],[12,23300,37700,61000,98700,37700,null],[13,37700,61000,98700,159700,61000,null],[14,61000,98700,159700,258400,98700,null],[15,98700,159700,258400,418100,159700,null]], CC=[[1,100],[2,200],[3,300],[4,500],[5,800],[6,1000],[7,1500],[8,2000],[9,2500],[10,3500],[11,5000],[12,7500],[13,10000],[14,15000],[15,20000]];
+const oldStoreED3="earthdawn_player_zraul_v0_2_dossier";
 function clone(x){return JSON.parse(JSON.stringify(x))}
 function baseLocal(){return {version:"0.33.3",draft:clone(P.snapshot),proposals:[],notes:{free:"",interludes:[]},sync:{protocolVersion:"1.1",playerId:P.playerId,baseRevision:"local-base-1",status:"disconnected",lastAcceptedRevision:null,lastRejectedRevision:null,lastCockpitSeenAt:null}}}
-let L=(()=>{try{return {...baseLocal(),...JSON.parse(localStorage.getItem(STORE)||"{}")}}catch(e){return baseLocal()}})();
+const roomED3=window.EarthdawnSync?.status()?.room||'ed3-cale-chaos';
+const STORE=oldStoreED3+'_'+roomED3;
+let L=(()=>{const clean=baseLocal();try{
+ const saved=JSON.parse(localStorage.getItem(STORE)||'null');
+ if(saved)return {...clean,...saved};
+ if(roomED3==='ed3-cale-chaos'){
+ const old=JSON.parse(localStorage.getItem(oldStoreED3)||'null');
+ if(old?.notes)clean.notes={...clean.notes,...old.notes};
+ if(Array.isArray(old?.messages))clean.messages=old.messages;
+ }
+}catch{}return clean})();
 if(!L.sync)L.sync=baseLocal().sync;
 if(!L.notes||typeof L.notes!=="object")L.notes={free:"",interludes:[]};
 if(!Array.isArray(L.notes.interludes))L.notes.interludes=[];
@@ -3066,24 +3082,15 @@ function mutate(field,delta,why,min=0,max=999){
 function renderRuntime(){if(typeof renderCombatFlow==="function")renderCombatFlow();}
 function parseDice(e){const a=[];String(e).toUpperCase().replace(/\s+/g,"").split("+").forEach(p=>{const m=p.match(/^(\d*)D(\d+)$/);if(m)for(let i=0;i<Number(m[1]||1);i++)a.push(Number(m[2]))});return a}
 
-const ED_STEP_TABLE={
-  1:{dice:"D4",flat:-2},2:{dice:"D4",flat:-1},3:{dice:"D4",flat:0},4:{dice:"D6",flat:0},
-  5:{dice:"D8",flat:0},6:{dice:"D10",flat:0},7:{dice:"D12",flat:0},8:{dice:"2D6",flat:0},
-  9:{dice:"D8+D6",flat:0},10:{dice:"D10+D6",flat:0},11:{dice:"D10+D8",flat:0},12:{dice:"2D10",flat:0},
-  13:{dice:"D12+D10",flat:0},14:{dice:"2D12",flat:0},15:{dice:"D20+D6",flat:0},16:{dice:"D20+D8",flat:0},
-  17:{dice:"D20+D10",flat:0},18:{dice:"D20+D12",flat:0},19:{dice:"D20+2D6",flat:0},20:{dice:"D20+D8+D6",flat:0},
-  21:{dice:"D20+D10+D6",flat:0},22:{dice:"D20+D10+D8",flat:0},23:{dice:"D20+2D10",flat:0},24:{dice:"D20+D12+D10",flat:0},
-  25:{dice:"D20+D10+D8+D4",flat:0},26:{dice:"D20+D10+D8+D6",flat:0},27:{dice:"D20+D10+2D8",flat:0},28:{dice:"D20+2D10+D8",flat:0},
-  29:{dice:"D20+D12+D10+D8",flat:0},30:{dice:"D20+D10+D8+2D6",flat:0},31:{dice:"D20+D10+2D8+D6",flat:0},32:{dice:"D20+2D10+D8+D6",flat:0},
-  33:{dice:"D20+2D10+2D8",flat:0},34:{dice:"D20+3D10+D8",flat:0},35:{dice:"D20+D12+2D10+D8",flat:0},36:{dice:"2D20+D10+D8+D4",flat:0},
-  37:{dice:"2D20+D10+D8+D6",flat:0},38:{dice:"2D20+D10+2D8",flat:0},39:{dice:"2D20+2D10+D8",flat:0},40:{dice:"2D20+D12+D10+D8",flat:0}
-};
 function edStepSpec(step){
-  const requested=Math.max(1,Math.floor(Number(step)||1)),
-        actual=Math.min(40,requested),
-        base=ED_STEP_TABLE[actual]||ED_STEP_TABLE[1];
-  return {step:actual,requested,capped:requested>40,dice:base.dice,flat:base.flat||0};
+ const n=Math.max(1,Math.floor(Number(step)||1));
+ if(!Number.isSafeInteger(n))throw RangeError('Niveau ED3 invalide');
+ const q=Math.max(0,Math.floor((n-8)/7)),b=n-7*q;
+ let dice=['','D6','D6','D6','D6','D8','D10','D12','2D6','D8+D6','2D8','D10+D8','2D10','D12+D10','2D12'][b];
+ if(q){const count=q+(b===14?2:b===13?1:0);dice=(count===1?'':count)+'D12'+(b===14?'':'+'+(b===13?'D10':dice))}
+ return {step:n,requested:n,capped:false,dice,flat:Math.min(0,n-4)};
 }
+function ed3Expr(n){const s=edStepSpec(n);return s.dice+(s.flat||'')}
 function edStepDiceLabel(step){
   const s=typeof step==="object"?step:edStepSpec(step);
   return `${s.dice}${s.flat<0?`−${Math.abs(s.flat)}`:s.flat>0?`+${s.flat}`:""}`;
@@ -3120,7 +3127,7 @@ const ARCHER_TALENT_EFFECTS={
   "Esquive":"Réaction défensive contre une attaque : le résultat d’Esquive est comparé au résultat adverse. Contre une attaque à distance, un degré Bon est nécessaire. Utilisable au plus un nombre de fois égal au rang par round. Effort 1.",
   "Endurance":"Augmente durablement les seuils de survie. Pour l’Archer : chaque rang apporte +6 au Seuil de mort et +5 au Seuil d’inconscience.",
   "Flèche de direction":"À partir d’un objet directement lié à une cible, l’Archer tire une flèche qui forme une indication lumineuse de sa direction. Test contre la Défense magique de la cible ; portée maximale en kilomètres égale au rang. Karma requis, Effort 2.",
-  "Sprint":"Le résultat du test ajoute autant de mètres au déplacement de combat du round ; avec un déplacement de course, le bonus est doublé. Effort 1.",
+  "Sprint":"Action simple, 1 Karma et 1 effort. Ajouter le rang en mètres au déplacement du round, sans jet et sans doubler ce bonus en course. Incompatible avec les autres talents de déplacement.",
   "Anticipation":"Si l’Archer a une initiative supérieure, il lit les intentions d’un adversaire. Une réussite contre sa Défense magique augmente la Défense physique de l’Archer contre lui jusqu’à la fin du round. Effort 1.",
   "Première impression":"Lors d’une première rencontre, test contre la Défense sociale. Une réussite améliore l’attitude d’un degré ; un résultat Excellent de deux degrés. Une seule tentative par personnage."
 };
@@ -3236,6 +3243,24 @@ const ARCHER_PATH=[
   {c:14,e:"Tir multipleᴰ",o:"Choix Maître à déterminer",bonus:"+1 Défense physique • +1 Défense magique • +1 Initiative • +1 récupération/jour",status:"Maître"},
   {c:15,e:"Trame d’attribut • Arc de ventᴰ",o:"Choix Maître à déterminer",bonus:"+1 Défense magique • +1 Initiative • +1 récupération/jour",status:"Maître"}
 ];
+const ed3Path={"talents":["Armes à projectiles, Armes de jet, Marque mystique, Rituel de Karma, Tir infaillible","Flèche de direction","Anticipation","Tissage de filament (Tissage de flèche)","Marque paralysante","Ricochet","Tir impressionnant","Deuxième tir","Œil d’aigle","Tir d’avertissement","Domination des flèches","Tir en aveugle","Tir multiple","Flèche hurlante","Arc de vent"],"options":[["Armes de mêlée","Déplacement silencieux","Escalade","Esquive","Pistage"],["Détection des armes","Don des langues","Endurance (6/5)","Flèche enflammée","Première impression","Saut de géant","Sprint","Tir longue portée"],["Analyse des créatures","Analyse des indices","Dissimulation d’objets","Lecture sur les lèvres","Rappel des projectiles","Rire encourageant","Sens empathique","Volonté de fer"],["Altération de projectile","Attaque critique","Attaque en course","Barrière de lames","Détection de la vie","Localisation du tireur","Tir rapide","Vivacité du tigre"],["Arme éthérée","Caméléon","Défense améliorée","Deuxième chance","Esprit du lion","Vision véritable"]],"traits":["Dextérité","Perception"],"special":"dommages à distance","higher":{"9":"Karma sur les tests de récupération.","13":"Le niveau du dé de Karma augmente de 1."}};
+{
+ const effects=new Map(ARCHER_OPTIONAL_POOLS.flatMap(p=>p.items));
+ ed3Path.options.forEach((names,i)=>{
+ const pool=ARCHER_OPTIONAL_POOLS[i]??(ARCHER_OPTIONAL_POOLS[i]={status:i===3?'Gardien':'Maître',minCircle:i===3?9:13,maxCircle:i===3?12:15});
+ pool.names=names;
+ pool.items=names.map(n=>[n,effects.get(n)||'Option ED3 · consulter la notice du talent avant apprentissage.']);
+ });
+ for(const row of ARCHER_PATH){
+ const n=row.c;
+ if(n>8){row.e=ed3Path.talents[n-1];row.bonus=ed3Path.higher[n]||'';continue;}
+ row.e=ed3Path.talents[n-1].split(', ').join(' • ');
+ row.bonus=({4:'Karma sur les tests de '+ed3Path.traits[0]+' uniquement.',6:'Karma sur les tests de '+ed3Path.traits[1]+' uniquement.',7:'Karma · '+ed3Path.special+'.'})[n]||'';
+ if(n===6&&P.characterId.toLowerCase().includes('kalzakath'))row.bonus+=' Vision astrale déjà acquise, aucun rachat.';
+ if(n===2)row.bonus+=' Endurance est une option. Les rangs acquis restent valides.';
+ }
+}
+
 
 function disciplineTalentRank(name){
   const n=String(name||"").toLowerCase();
@@ -3284,7 +3309,7 @@ function disciplineCircleCard(row){
   const stateLabel=row.c<=P.circle?"Acquis":row.c===P.circle+1?"Prochain":"À venir";
   return `<article class="circle-card ${state}">
     <h4><span>Cercle ${row.c}</span><span class="circle-state">${stateLabel}</span></h4>
-    <div class="circle-essential"><b>Essentiels</b><br>${row.e}</div>
+    <div class="circle-essential"><b>Talents de Discipline ED3</b><br>${row.e}</div>
     ${row.bonus?`<div class="circle-bonus">${row.bonus}</div>`:""}
     <div class="circle-option"><b>Optionnel</b> • ${row.o}</div>
     ${row.blood?`<div class="blood-note">${row.blood}</div>`:""}
@@ -3354,8 +3379,8 @@ function renderTalents(){
         <td class="talent-name"><span class="term-tip" tabindex="0" data-tip="${esc(ARCHER_TALENT_EFFECTS[t.name]||'Description détaillée disponible dans la référence de talent.')}">${esc(t.name)}</span></td>
         <td><span class="talent-nature ${cls}">${nature}</span></td>
         <td class="talent-rank">${t.rank??"—"}</td>
-        <td>${t.step??"—"}</td>
-        <td class="talent-dice">${esc(t.dice||"—")}</td>
+        <td>${t.name==="Sprint"?"—":t.step??"—"}</td>
+        <td class="talent-dice">${t.name==="Sprint"?"Sans jet":esc(t.dice||"—")}</td>
       </tr>`;
     }).join("")}</tbody></table></section>`).join("");
 
@@ -3568,10 +3593,7 @@ function gearRenderMagic(){
     `<div class="drawer-empty">Aucun objet suivi dans la couche magique.</div>`;
 }
 
-const GEAR_FORCE_CAPACITY={
-  1:3,2:5,3:8,4:10,5:13,6:15,7:20,8:25,9:30,10:35,
-  11:40,12:48,13:55,14:63,15:70,16:80,17:90,18:100,19:115,20:130
-};
+const GEAR_FORCE_CAPACITY={"1":3,"2":5,"3":8,"4":10,"5":13,"6":15,"7":20,"8":25,"9":30,"10":35,"11":40,"12":48,"13":55,"14":63,"15":70,"16":80,"17":90,"18":100,"19":115,"20":130,"21":145,"22":165,"23":185,"24":205,"25":230,"26":255,"27":280,"28":310,"29":340,"30":370};
 
 const GEAR_LOCATIONS={
   hand:{label:"En main",access:"Prêt à utiliser"},
@@ -3593,7 +3615,7 @@ const GEAR_ITEM_STATES={
   temporarilyLost:"Perdu provisoirement",consumed:"Consommé",inaccessible:"Inaccessible"
 };
 
-const GEAR_BASE_ITEMS=[{"id":"armor","name":"Armure de cuir rembourrée","category":"Armure","weight":10,"weightStatus":"official","location":"torso","fixed":true,"effect":"Équipée dans l’état confirmé. Armure physique 4, Armure mystique 0, aucun malus d’initiative. Protège presque tout le corps sauf la tête, les avant-bras et les jambes sous le genou."},{"id":"bow","name":"Iontach — arc de guerre elfique nommé — non magique","category":"Arme","weight":4,"weightStatus":"official","location":"back","usableIn":"combat","magic":{"status":"nameOnly","nameKnown":true,"confirmedMagic":false,"label":"Nom connu — magie non confirmée","magicDefense":null,"maxThreads":null,"threadRank":0,"threadRanks":[]},"effect":"Taille 5. Dommages actuels 10 / D10+D6. Portées 80 / 160 / 320 m. L’objet est Nommé, mais aucun effet magique ou filament n’est confirmé."},{"id":"direach","name":"Direach — arc long nommé","category":"Arme laissée","weight":4,"weightStatus":"official","location":"elsewhere","fixed":true,"state":"inaccessible","magic":{"status":"nameOnly","nameKnown":true,"confirmedMagic":false,"label":"Nom connu — aucun effet magique connu","magicDefense":null,"maxThreads":null,"threadRank":0,"threadRanks":[]},"effect":"Resté à Tardim. Hors inventaire porté, hors charge actuelle et indisponible en combat."},{"id":"sword","name":"Épée naine","category":"Arme","weight":1,"weightStatus":"official","location":"beltLeft","usableIn":"combat","effect":"Taille 2. Dommages actuels 8 / 2D6. Arme de mêlée."},{"id":"dagger","name":"Dague de jet","category":"Arme","weight":0.5,"weightStatus":"official","location":"beltRight","effect":"Taille 1. Dommages actuels 7 / D12. Portées 15 / 25 / 30 m."},{"id":"quiver","name":"Carquois","category":"Contenant","weight":2,"weightStatus":"official","location":"quiver","container":true,"effect":"Carquois ordinaire. Le poids propre du carquois est 2 kg ; il contient 20 flèches : 15 ordinaires, 1 ancien projectile renforcé et 4 nouvelles flèches renforcées."},{"id":"arrows","name":"Flèches normales d’arc de guerre ×35","category":"Munition","weight":7,"weightStatus":"derived","location":"quiver","usableIn":"combat","effect":"35 flèches ordinaires : 15 restantes + achat de 20 pour 27 PA 5 PC (25 PA + 10 % sans marchandage). Poids : 35 × 0,2 kg = 7 kg. Les 5 flèches renforcées sont comptées séparément."},{"id":"kalhaArrowhead","name":"Flèche renforcée par Kalha — ancienne ×1","category":"Munition","weight":0.2,"weightStatus":"derived","location":"quiver","usableIn":"combat","continuity":{"status":"played","since":"1er Ruag 1442 TH","artisan":"Kalha"},"enhancement":{"name":"Renforcement de flèches","bonusDamageLevel":1,"duration":"un an et un jour","since":"1er Ruag 1442 TH","renewalDue":"2 Ruag 1443 TH"},"magic":{"status":"enhanced","nameKnown":false,"confirmedMagic":false,"label":"Renforcement actif — pas un objet à filament","magicDefense":null,"maxThreads":null,"threadRank":0,"threadRanks":[]},"effect":"Joué / validé MJ : projectile renforcé depuis le 1er Ruag 1442 TH. +1 niveau de dommages, sans bonus au test d’attaque. Avec Iontach : dommages niveau 11 / D10+D8. Une flèche d’arc de guerre pèse 0,2 kg. Renforcement temporaire : un an et un jour depuis la réussite.","quality":"normal"},{"id":"workshopArrows4","name":"Flèches renforcées par Kalha — nouveau lot ×4","category":"Munition","weight":0.8,"weightStatus":"derived","location":"quiver","usableIn":"combat","quality":"normal","enhancement":{"name":"Renforcement de flèches","bonusDamageLevel":1,"duration":"un an et un jour","since":"Interlude après 4 Riag 1442 TH","renewalDue":"Date exacte de réussite à consigner"},"effect":"+1 niveau de dommages pour chacune des quatre flèches, sans bonus au test d’attaque. Réussite normale : pas de changement de qualité. 4 flèches d’arc de guerre = 0,8 kg."},{"id":"travelBag","name":"Sac de voyage","category":"Contenant","weight":1.5,"weightStatus":"estimate","location":"back","container":true,"effect":"Contenant confirmé dans le dossier maître. Poids de gestion : 1,5 kg, assimilé à un sac à dos standard faute de poids propre documenté."},{"id":"journal","name":"Carnet de récits","category":"Personnel","weight":0.5,"weightStatus":"estimate","location":"bag","effect":"Carnet consacré aux récits et chroniques du groupe. Poids de gestion : 0,5 kg faute de valeur officielle spécifique."},{"id":"bowGear","name":"Cordes d’arc et équipement courant","category":"Entretien","weight":0.5,"weightStatus":"estimate","location":"bag","effect":"Matériel courant lié à l’entretien de l’arc et au voyage. Poids de gestion : 0,5 kg ; contenu précis non détaillé."},{"id":"demoThreadItem","name":"Objet-école à filament — démonstration","category":"Démonstration hors continuité","weight":0,"weightStatus":"negligible","location":"elsewhere","fixed":true,"state":"inaccessible","demoOnly":true,"magic":{"status":"threadItem","nameKnown":false,"identified":false,"confirmedMagic":true,"label":"Démonstration technique — jamais possédé","magicDefense":8,"maxThreads":1,"threadRank":0,"threadRanks":[{"rank":1,"key":"Connaissance-clef de démonstration","deed":"Haut Fait de démonstration","legendCost":100,"effect":"+1 fictif à un test de démonstration","woven":false,"active":false}]},"effect":"Objet fictif de démonstration technique, jamais possédé. Hors continuité et hors charge réelle."}];
+const GEAR_BASE_ITEMS=[{"id":"armor","name":"Armure de cuir rembourrée","category":"Armure","weight":10,"weightStatus":"official","location":"torso","fixed":true,"effect":"Équipée dans l’état confirmé. Armure physique 4, Armure mystique 0, aucun malus d’initiative. Protège presque tout le corps sauf la tête, les avant-bras et les jambes sous le genou."},{"id":"bow","name":"Iontach — arc de guerre elfique nommé — non magique","category":"Arme","weight":4,"weightStatus":"official","location":"back","usableIn":"combat","magic":{"status":"nameOnly","nameKnown":true,"confirmedMagic":false,"label":"Nom connu — magie non confirmée","magicDefense":null,"maxThreads":null,"threadRank":0,"threadRanks":[]},"effect":"Taille 5. Dommages actuels 10 / 2D8. Portées 2–48 m / 49–96 m. L’objet est Nommé, mais aucun effet magique ou filament n’est confirmé."},{"id":"direach","name":"Direach — arc long nommé","category":"Arme laissée","weight":4,"weightStatus":"official","location":"elsewhere","fixed":true,"state":"inaccessible","magic":{"status":"nameOnly","nameKnown":true,"confirmedMagic":false,"label":"Nom connu — aucun effet magique connu","magicDefense":null,"maxThreads":null,"threadRank":0,"threadRanks":[]},"effect":"Resté à Tardim. Hors inventaire porté, hors charge actuelle et indisponible en combat."},{"id":"sword","name":"Épée naine","category":"Arme","weight":1,"weightStatus":"official","location":"beltLeft","usableIn":"combat","effect":"Taille 2. Dommages actuels 8 / 2D6. Arme de mêlée."},{"id":"dagger","name":"Dague de jet","category":"Arme","weight":0.5,"weightStatus":"official","location":"beltRight","effect":"Taille 1. Dommages actuels 7 / D12. Portées 2–16 m / 17–32 m."},{"id":"quiver","name":"Carquois","category":"Contenant","weight":2,"weightStatus":"official","location":"quiver","container":true,"effect":"Carquois ordinaire. Le poids propre du carquois est 2 kg ; il contient 20 flèches : 15 ordinaires, 1 ancien projectile renforcé et 4 nouvelles flèches renforcées."},{"id":"arrows","name":"Flèches normales d’arc de guerre ×35","category":"Munition","weight":7,"weightStatus":"derived","location":"quiver","usableIn":"combat","effect":"35 flèches ordinaires : 15 restantes + achat de 20 pour 27 PA 5 PC (25 PA + 10 % sans marchandage). Poids : 35 × 0,2 kg = 7 kg. Les 5 flèches renforcées sont comptées séparément."},{"id":"kalhaArrowhead","name":"Flèche renforcée par Kalha — ancienne ×1","category":"Munition","weight":0.2,"weightStatus":"derived","location":"quiver","usableIn":"combat","continuity":{"status":"played","since":"1er Ruag 1442 TH","artisan":"Kalha"},"enhancement":{"name":"Renforcement de flèches","bonusDamageLevel":1,"duration":"un an et un jour","since":"1er Ruag 1442 TH","renewalDue":"2 Ruag 1443 TH"},"magic":{"status":"enhanced","nameKnown":false,"confirmedMagic":false,"label":"Renforcement actif — pas un objet à filament","magicDefense":null,"maxThreads":null,"threadRank":0,"threadRanks":[]},"effect":"Joué / validé MJ : projectile renforcé depuis le 1er Ruag 1442 TH. +1 niveau de dommages, sans bonus au test d’attaque. Avec Iontach : dommages niveau 11 / D10+D8. Une flèche d’arc de guerre pèse 0,2 kg. Renforcement temporaire : un an et un jour depuis la réussite.","quality":"normal"},{"id":"workshopArrows4","name":"Flèches renforcées par Kalha — nouveau lot ×4","category":"Munition","weight":0.8,"weightStatus":"derived","location":"quiver","usableIn":"combat","quality":"normal","enhancement":{"name":"Renforcement de flèches","bonusDamageLevel":1,"duration":"un an et un jour","since":"Interlude après 4 Riag 1442 TH","renewalDue":"Date exacte de réussite à consigner"},"effect":"+1 niveau de dommages pour chacune des quatre flèches, sans bonus au test d’attaque. Réussite normale : pas de changement de qualité. 4 flèches d’arc de guerre = 0,8 kg."},{"id":"travelBag","name":"Sac de voyage","category":"Contenant","weight":1.5,"weightStatus":"estimate","location":"back","container":true,"effect":"Contenant confirmé dans le dossier maître. Poids de gestion : 1,5 kg, assimilé à un sac à dos standard faute de poids propre documenté."},{"id":"journal","name":"Carnet de récits","category":"Personnel","weight":0.5,"weightStatus":"estimate","location":"bag","effect":"Carnet consacré aux récits et chroniques du groupe. Poids de gestion : 0,5 kg faute de valeur officielle spécifique."},{"id":"bowGear","name":"Cordes d’arc et équipement courant","category":"Entretien","weight":0.5,"weightStatus":"estimate","location":"bag","effect":"Matériel courant lié à l’entretien de l’arc et au voyage. Poids de gestion : 0,5 kg ; contenu précis non détaillé."},{"id":"demoThreadItem","name":"Objet-école à filament — démonstration","category":"Démonstration hors continuité","weight":0,"weightStatus":"negligible","location":"elsewhere","fixed":true,"state":"inaccessible","demoOnly":true,"magic":{"status":"threadItem","nameKnown":false,"identified":false,"confirmedMagic":true,"label":"Démonstration technique — jamais possédé","magicDefense":8,"maxThreads":1,"threadRank":0,"threadRanks":[{"rank":1,"key":"Connaissance-clef de démonstration","deed":"Haut Fait de démonstration","legendCost":100,"effect":"+1 fictif à un test de démonstration","woven":false,"active":false}]},"effect":"Objet fictif de démonstration technique, jamais possédé. Hors continuité et hors charge réelle."}];
 
 const GEAR_PURSE_DEFAULTS=[{"id":"purseBelt","name":"Bourse de ceinture","location":"beltRight","gold":0,"silver":0,"confirmed":false,"copper":0},{"id":"purseHidden","name":"Bourse discrète","location":"torso","gold":0,"silver":0,"confirmed":false,"copper":0},{"id":"purseBag","name":"Pochette du sac","location":"bag","gold":0,"silver":0,"confirmed":false,"copper":0},{"id":"unallocated","name":"Monnaie à répartir","location":"unassigned","gold":44,"silver":9,"confirmed":true,"copper":0}];
 
@@ -4066,8 +4088,8 @@ const NC_ACTIONS=[
    hint:"Test de Constitution quand la situation demande endurance ou résistance physique."},
   {id:"will",cats:["explore","social"],label:"Résister par la volonté",source:"Volonté",step:5,dice:"D8",action:"selon",karma:"no",effort:0,
    hint:"Test de Volonté quand aucune aptitude défensive plus spécifique ne s’applique."},
-  {id:"sprint",cats:["explore"],label:"Sprint",source:"Talent",step:11,dice:"D10+D8",action:"non",karma:"no",effort:1,
-   hint:"Le résultat ajoute autant de mètres au Déplacement de combat ce round ; il est doublé avec un Déplacement de course."},
+  {id:"sprint",cats:["explore"],label:"Sprint",source:"Talent",step:4,dice:"sans jet",action:"simple",karma:"required",effort:1,
+   hint:"Action simple, 1 Karma et 1 effort. Ajouter le rang en mètres au déplacement du round, sans jet et sans doubler ce bonus en course. Incompatible avec les autres talents de déplacement."},
 
   {id:"convince",cats:["social"],label:"Convaincre",source:"Charisme",step:5,dice:"D8",action:"selon",karma:"no",effort:0,
    hint:"Approche sociale fondée sur le Charisme lorsqu’aucun talent ou compétence plus précis ne s’applique."},
@@ -4107,6 +4129,10 @@ const NC_ACTIONS=[
 let ncSelectedId="observe";
 let ncFilter="all";
 
+const ed3Notices={"Rituel de Karma":"Rituel de 30 minutes. Chaque point coûte 10 PL. Respecter le rang quotidien et le plafond du personnage.","Sprint":"Action simple, 1 Karma et 1 effort. Ajouter le rang en mètres au déplacement du round, sans jet et sans doubler ce bonus en course. Incompatible avec les autres talents de déplacement.","Anticipation":"Action simple, 1 effort. Agir avant les adversaires visés. Perception + rang contre leur Défense magique. Jusqu’à rang adversaires. En cas de succès, ajouter le rang à la Défense physique contre les adversaires concernés jusqu’à la fin du round.","Deuxième tir":"Action simple, 2 efforts. Tir supplémentaire au cours du même round. Tester Dextérité + rang de la compétence.","Désarmement":"Une réussite projette l’arme à une distance égale au tiers du rang en mètres selon le guide français."};
+for(const a of NC_ACTIONS)if(ed3Notices[a.label])a.hint=ed3Notices[a.label];
+Object.assign(ARCHER_TALENT_EFFECTS,ed3Notices);
+for(const pool of ARCHER_OPTIONAL_POOLS)for(const item of pool.items)if(ed3Notices[item[0]])item[1]=ed3Notices[item[0]];
 function ncActionById(id){return NC_ACTIONS.find(x=>x.id===id)||NC_ACTIONS[0]}
 function ncCurrentAction(){return ncActionById(ncSelectedId)}
 function ncCurrentRollSpec(){
@@ -4250,6 +4276,10 @@ function ncUpdateDiceDisplay(){
         karma=!!use?.checked&&ncCurrentAction().karma!=="no",
         stepEl=document.getElementById("ncStep"),diceEl=document.getElementById("ncDice"),
         breakdown=document.getElementById("ncLevelBreakdown");
+  if(ncCurrentAction().id==='sprint'){
+    stepEl.textContent='Rang '+P.talentsKnown.find(t=>t.name==='Sprint').rank;
+    diceEl.textContent='Sans jet';if(breakdown)breakdown.textContent='Activer dans le plan de combat.';return;
+  }
   if(stepEl)stepEl.textContent=spec.step;
   if(diceEl)diceEl.textContent=edStepDiceLabel(spec.stepSpec)+(karma?` + ${P.combat.karma.dice} Karma`:"");
   if(breakdown){
@@ -4338,7 +4368,7 @@ function ncShowResult(total,allOnes,detail){
   box.innerHTML=`<div class="nc-result-total"><strong>${final}</strong><span class="nc-degree">${d.label}</span></div>
     <div class="nc-result-detail">${d.success?"Réussite":"Échec"} contre ${mode} ${dn}.${allOnes?" • Règle des uns appliquée.":""}<br>${esc(detail||"")}</div>`;
 }
-function ncAutoRoll(){
+function ncAutoRoll(){if(ncCurrentAction().id==="sprint")return alert("Sprint sans jet · appliquer dans le plan de combat.");
   const a=ncCurrentAction(),spec=ncCurrentAdjustedSpec(),
         karma=a.karma!=="no"&&document.getElementById("ncUseKarma")?.checked,
         stock=Math.max(0,Number(L?.draft?.karma ?? P.combat.karma.current));
@@ -4354,7 +4384,7 @@ function ncAutoRoll(){
   const detail=`Niveau ${spec.baseStep}${mods.length?` → ${spec.step} (${mods.join(" ; ")})`:` → ${spec.step}`} • ${edStepDiceLabel(spec.stepSpec)}${karma?` + Karma ${P.combat.karma.dice}`:""} • ${r.detail}`;
   ncShowResult(r.total,r.allOnes,detail);
 }
-function ncManualEvaluate(){
+function ncManualEvaluate(){if(ncCurrentAction().id==="sprint")return alert("Sprint sans jet · appliquer dans le plan de combat.");
   const el=document.getElementById("ncManualResult"),n=Number(el?.value);
   if(!Number.isFinite(n)){
     const box=document.getElementById("ncResult");
@@ -5129,7 +5159,7 @@ function crSimpleOptions(){
 function crAddMovement(mode="combat"){
  if(!crRequireEditablePlan())return;
  const seq=crSeq(),existing=seq.find(x=>x.kind==="movement");
- if(existing){existing.mode=mode;existing.meters=mode==="run"?P.combat.movement.run:P.combat.movement.combat;crTouchPlan();save();renderCombatFlow();return}
+ if(mode==="run"&&seq.some(x=>x!==existing&&x.kind!=="sprint"))return alert("La course utilise l’action standard.");if(existing){existing.mode=mode;existing.meters=mode==="run"?P.combat.movement.run:P.combat.movement.combat;crTouchPlan();save();renderCombatFlow();return}
  if(mode==="run"&&seq.length&& !seq.every(x=>x.kind==="sprint")){
    alert("La course doit rester l’unique action du round ; retire d’abord les autres actions.");
    return
@@ -5379,10 +5409,10 @@ function crSetManualDamage(v){
 }
 function crRollSprint(){
  const e=crActiveEntry();if(!e||e.kind!=="sprint")return;
- const info=crSprintStepInfo(),r=edRollStep(info.final.step);
- e.result=r.total;e.detail=`Niveau ${info.baseStep}${info.wound?` ${edSignedLevel(info.wound)} BG`:""} → ${info.final.step} / ${edStepDiceLabel(info.final)} • ${r.detail}`;
- e.status="done";combatFlow().log.push(`Sprint ${r.total} m supplémentaires`);
- save();renderCombatFlow()
+ if(e.result!=null)return;
+ if(Number(L.draft.karma)<=crRoundCosts().karma)return alert('Karma insuffisant.');
+ e.result=P.talentsKnown.find(t=>t.name==='Sprint').rank;e.detail='Bonus fixe, sans doublement en course.';e.status='done';
+ combatFlow().log.push('Sprint +'+e.result+' m');save();renderCombatFlow();
 }
 function crRollAnticipation(){
  const e=crActiveEntry();if(!e||e.kind!=="anticipation")return;
@@ -5431,7 +5461,7 @@ function crSetProjectile(entryId,value){
 window.crSetProjectile=crSetProjectile;
 
 function crRoundCosts(){
- let arrows=0,karma=0,effort=0,specialProjectile=0;
+ let arrows=0,karma=0,effort=crHasRun()?1:0,specialProjectile=0;
  crSeq().forEach(e=>{
    if(e.kind==="mechanical"&&e.attackResult!=null){
      const a=P.combat.actions.find(x=>x.id===e.actionId);if(!a)return;
@@ -5440,7 +5470,7 @@ function crRoundCosts(){
      }
      karma+=crEntryKarmaSpent(a,e);
      effort+=Math.max(0,Number(a.effort)||0);
-   }else if(e.kind==="sprint"&&e.result!=null)effort+=1;
+   }else if(e.kind==="sprint"&&e.result!=null){effort+=1;karma+=1;}
    else if(e.kind==="anticipation"&&e.result!=null)effort+=CR_ANTICIPATION.effort;
  });
  effort+=combatFlow().reactions.dodgeUses*Math.max(0,Number(P.combat.reactions[0].effort)||0);
@@ -5574,7 +5604,7 @@ function crRenderAction(){
   <div class="cr-card"><h3>Séquence du round ${c.round}</h3>${crSequenceHtml(false)}
    <div class="cr-note"><b>Important :</b> chaque ligne coûte exactement 1 action. Le niveau du talent détermine les dés, pas le coût dans l’économie du round.</div>
    <div class="cr-summary-list" style="margin-top:10px">
-    <div class="cr-summary-line"><span>Déplacement de combat</span><b>${P.combat.movement.combat} m</b></div>
+    <div class="cr-summary-line"><span>Déplacement ED3 · course = 1 effort, harcelé (−2 aux tests d’action et défenses jusqu’à la fin du round)</span><b>${P.combat.movement.combat} m</b></div>
     <div class="cr-summary-line"><span>Course</span><b>${P.combat.movement.run} m • seule action, Sprint compatible</b></div>
     <div class="cr-summary-line"><span>Esquive</span><b>4 usages gratuits / round • Effort 1</b></div>
    </div>
@@ -5585,7 +5615,7 @@ function crRenderAction(){
 function crProjectileControls(e,a){
  if(!["bow","second_shot","sure_shot"].includes(a?.id))return "";
  return `<div class="cr-projectile-choice"><span class="cr-eyebrow">Projectile</span>
-  <label class="${e.projectile!=="kalha"?"selected":""}"><input type="radio" name="crProjectile_${e.id}" ${e.projectile!=="kalha"?"checked":""} onchange="crSetProjectile('${e.id}','normal')"><span><b>Flèche normale</b><small>Iontach : dégâts niveau 10 / D10+D6</small></span></label>
+  <label class="${e.projectile!=="kalha"?"selected":""}"><input type="radio" name="crProjectile_${e.id}" ${e.projectile!=="kalha"?"checked":""} onchange="crSetProjectile('${e.id}','normal')"><span><b>Flèche normale</b><small>Iontach : dégâts niveau 10 / 2D8</small></span></label>
   <label class="${e.projectile==="kalha"?"selected special":""}"><input type="radio" name="crProjectile_${e.id}" ${e.projectile==="kalha"?"checked":""} onchange="crSetProjectile('${e.id}','kalha')"><span><b>Pointe renforcée par Kalha</b><small>+1 niveau de dommages → niveau 11 / D10+D8</small></span></label>
  </div>`
 }
@@ -5618,10 +5648,8 @@ function crMechanicalEditor(e){
   ${e.attackResult!=null?`<div class="cr-actions"><button class="cr-btn" onclick="crGoPhase('resolution')">Passer à la résolution des dommages →</button></div>`:""}`
 }
 function crSprintEditor(e){
- const info=crSprintStepInfo();
- return `<div class="cr-action-preview"><b>Sprint</b><small>Action simple • Effort 1 • base ${info.baseStep} → <b>niveau ${info.final.step} / ${edStepDiceLabel(info.final)}</b>${info.wound?` • BG ${edSignedLevel(info.wound)}`:""}</small></div>
-  ${e.result==null?`<div class="cr-actions"><button class="cr-btn primary" onclick="crRollSprint()">🎲 Lancer Sprint</button></div>`:
-   `<div class="cr-roll-box"><div class="cr-roll-total"><strong>${e.result}</strong><span class="cr-degree">m supplémentaires${crHasRun()?" ×2 avec la course":""}</span></div><div class="cr-roll-detail">${esc(e.detail)}</div></div>`}`
+ const rank=P.talentsKnown.find(t=>t.name==='Sprint').rank;
+ return '<p>Sprint · +'+rank+' m · 1 Karma et 1 effort. Total '+((crHasRun()?P.combat.movement.run:P.combat.movement.combat)+rank)+' m.</p>'+(e.result==null?'<button class="cr-btn" onclick="crRollSprint()">Appliquer Sprint</button>':'Bonus appliqué.');
 }
 function crAnticipationEditor(e){
  const c=combatFlow(),info=crAnticipationStepInfo(e);
@@ -6032,6 +6060,15 @@ function fillSpendOptions(){
   select.disabled=d==="specialization"||d==="thread";
   renderSpendPreview();
 }
+function ed3Ritual(){
+ const field=document.getElementById('ed3Day'),day=field.value.trim().toLocaleLowerCase('fr').replace(/\s+/g,' ').replace(/^0+(?=\d)/,'');
+ const rank=Number(P.talentsKnown.find(t=>t.name==='Rituel de Karma')?.rank||0);
+ const used=new Set((L.proposals||[]).filter(p=>p.domain==='karma'&&p.ritualDay===day&&!['rejected','cancelled'].includes(p.status)).map(p=>p.id));
+ for(const x of JSON.parse(document.getElementById('vorkana-published-updates')?.textContent||'[]')){
+  if(x.playerId===P.playerId&&x.decision==='approved'&&x.proposal?.domain==='karma'&&x.proposal.ritualDay===day)used.add(x.proposal.id||x.id);
+ }
+ return {day,rank,used:used.size,ok:!!day&&document.getElementById('ed3Done').checked&&used.size<rank};
+}
 function currentSpend(){
   const d=$id("spendDomain").value,v=$id("spendItem").value;
   if(d==="talent"){
@@ -6070,19 +6107,20 @@ function currentSpend(){
     };
   }
   if(d==="karma"){
-    const pending=progressionList().filter(p=>p.domain==="karma"&&isProposalActiveForBudget(p)).length;
+    const pending=progressionList().filter(p=>p.domain==="karma"&&(isProposalActiveForBudget(p)||(p.ritualDay&&p.status==="approved"&&!L.progressionLedger?.appliedProposalIds?.includes(p.id)))).length;
     const current=Number(L.draft.karma ?? P.combat.karma.current)+pending;
-    const blocked=current>=Number(P.combat.karma.max);
+    const ritual=ed3Ritual(),blocked=current>=Number(P.combat.karma.max)||!ritual.ok;
     return {
-      domain:d,label:`Acheter 1 point de Karma (${current} → ${current+1})`,
+      domain:d,ritualDay:ritual.day,label:`Acheter 1 point de Karma (${current} → ${current+1})`,
       targetName:"Karma",fromRank:current,toRank:current+1,
-      legendCost:10,silverCost:0,note:"Rituel de Karma : 30 minutes.",
+      legendCost:10,silverCost:0,note:"Rituel · "+(ritual.day||"jour à préciser")+" · "+ritual.used+"/"+ritual.rank+" achat(s) ce jour. Plafond "+P.combat.karma.max+".",
       blocked
     };
   }
   return {domain:d,label:d==="thread"?"Filament / objet à trame":"Spécialisation",legendCost:0,silverCost:0,note:"Aucune option confirmée dans le snapshot joueur actuel.",blocked:true};
 }
 function renderSpendPreview(){
+  document.getElementById('ed3Ritual').hidden=$id('spendDomain').value!=='karma';
   const o=currentSpend();if(!o)return;
   const can=!o.blocked&&Number(o.legendCost)<=progressionRemain();
   $id("spendPreview").innerHTML=
@@ -6101,7 +6139,7 @@ function addProgressionSpend(){
   L.proposals=L.proposals||[];
   L.proposals.push({
     id:"prog_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),
-    kind:"progression",domain:o.domain,label:o.label,targetName:o.targetName||null,
+    kind:"progression",domain:o.domain,ritualDay:o.ritualDay,label:o.label,targetName:o.targetName||null,
     fromRank:o.fromRank??null,toRank:o.toRank??null,
     legendCost:Number(o.legendCost)||0,silverCost:Number(o.silverCost)||0,
     note:o.note,status:"draft",createdAt:new Date().toISOString()
@@ -6299,7 +6337,7 @@ installVorkanaProgression();
 <script src="ZraUl_V0_33_adapter.js?v=20261006-2"></script>
 <script src="vorkana-combat-options.js?v=0.40.0"></script>
 <script src="vorkana-combat-sync.js?v=0.38.0"></script>
-<script src="vorkana-sauvegarde.js?v=0.40.0"></script>
+<script src="vorkana-sauvegarde.js?v=ed3-20261223"></script>
 <script src="vorkana-lectures.js?v=20261117"></script><script src="vorkana-navigation.js?v=20261214-icones"></script><script>
 /* SYNC_AUTORITE_FICHE_20260929 */
 function applyCockpitEvents(events){
@@ -6388,4 +6426,35 @@ applyCockpitRuntime=function(runtime){
 <script src="vorkana-ui-feedback.js?v=20261006-2"></script>
 <script src="vorkana-sante-detail.js?v=20261130c"></script><aside style="margin:20px;padding:12px;border:1px solid #aa9270" aria-label="Clôture de l’interlude">Interlude clôturé : 74 PA et 5 PC de frais, comptés une seule fois.</aside>
 <script src="vorkana-jets-caches.js?v=20261208-1"></script>
-</body></html>
+<script>
+function ed3ThreadPreview(){
+ const n=+document.getElementById('ed3Rank').value,k=document.getElementById('ed3Tier').value;
+ const dn=[0,9,11,13,15,16,17,18,20,21,23,24,25,26,28,29][n];
+ const costs=[100,200,300,500,800,1300,2100,3400,5500,8900,14400,23300,37700,61000,98700,159700,258400,418100];
+ const rank=Math.max(0,...P.talentsKnown.filter(t=>/^Tissage/i.test(t.name)).map(t=>t.rank));
+ document.getElementById('ed3Preview').textContent='Difficulté '+dn+' · '+(k===''?'coût selon l’objet':costs[n-1+Number(k)]+' PL pour ce rang')+' · '+(rank>=n?'Tissage au rang '+rank:'Tissage insuffisant sur la fiche. Vérifier les conditions avec le MJ.');
+}
+if(document.getElementById('ed3Rank'))ed3ThreadPreview();
+</script><script>
+(()=>{
+ const ranged=a=>a&&/^(bow|warbow|second_shot|sure_shot|throw)(_reinforced)?$/.test(a.id);
+ const original=crMechanicalEditor,attack=crAttackStepInfo,damage=crDamageProfile;
+ crMechanicalEditor=function(e){
+ const a=crSelectedAction(e),html=original(e);
+ if(!ranged(a))return html;
+ const limits=a.id==='throw'?'2–16 m / 17–32 m':'2–48 m / 49–96 m';
+ return `<label class="cr-note"><input type="checkbox" ${e.ed3Long?'checked':''} ${e.attackResult!=null?'disabled':''} onchange="crSetEntry('${e.id}','ed3Long',this.checked)"> Portée longue · −2 attaque et dommages · ${limits}</label>`+html;
+ };
+ crAttackStepInfo=function(a=crSelectedAction(),e=crActiveEntry()){
+ const x=attack(a,e);
+ if(!x||!ranged(a)||!e?.ed3Long)return x;
+ return attack(a,{...e,levelMod:(Number(e.levelMod)||0)-2});
+ };
+ crDamageProfile=function(a=crSelectedAction(),e=crActiveEntry()){
+ const x=damage(a,e);
+ if(!x?.step||!ranged(a)||!e?.ed3Long)return x;
+ const step=Math.max(1,x.step-2),dice=edStepDiceLabel(step);
+ return {...x,step,dice,label:'Niveau '+step+' / '+dice+' · portée longue'};
+ };
+})();
+</script></body></html>

@@ -16,7 +16,7 @@ function installVorkanaProgression(){
     13:[6,7,26,55,110,35,27,9,2,1],14:[6,8,28,63,125,36,28,10,3,2],15:[6,8,30,70,140,38,30,10,3,2],
     16:[7,9,32,80,160,39,31,11,3,2],17:[7,9,34,90,180,40,32,11,3,3],18:[7,10,36,100,200,42,34,12,3,3],
     19:[8,10,38,115,230,43,35,12,3,3],20:[8,10,40,130,260,44,36,13,4,4],21:[8,11,43,145,290,46,39,13,4,4],
-    22:[9,11,46,165,330,47,40,13,4,4],23:[9,12,49,185,370,48,41,14,4,5],24:[9,12,52,205,410,50,43,14,4,5]
+    22:[9,11,46,165,330,47,40,13,4,4],23:[9,12,49,185,370,48,41,14,4,5],24:[9,12,52,205,410,50,43,14,4,5],25:[10,13,0,230,460,51,44,15,4,5],26:[10,13,0,255,510,52,45,15,5,6],27:[10,13,0,280,560,54,47,15,5,6],28:[11,14,0,310,620,55,48,16,5,6],29:[11,14,0,340,680,56,49,16,5,7],30:[11,15,0,370,740,58,51,17,5,7]
   };
   const attrForName={};
   for(const [attr,names]of Object.entries({
@@ -30,7 +30,7 @@ function installVorkanaProgression(){
   attrForName['Déguisement magique']='Perception';
   function attributeOf(t){if(t.step==null||t.rollable===false)return null;if(attrForName[t.name])return attrForName[t.name];if(/^Tissage de filament|^Connaissance|^Sciences/.test(t.name))return 'Perception';if(/^Artisanat/.test(t.name))return 'Dextérité';if(/^Art\s*:/.test(t.name))return 'Charisme';throw Error('Attribut non cartographié : '+t.name);}
   for(const t of [...base.talentsKnown,...base.skills])attributeOf(t);
-  const endurance={zraul:[6,5],kalha:[6,5],barbak:[9,7],ogunta:[4,3],jaskar:[6,5],gulrak:[5,4]}[id];
+  const endurance={zraul:[6,5],kalha:[6,5],barbak:[9,7],ogunta:[4,3],jaskar:[6,5],gulrak:[6,5]}[id];
   const actionNames={
     zraul:{bow:'Arme de tir',second_shot:'Deuxième tir',sure_shot:'Tir infaillible',throw:'Arme de jet',sword:'@Dextérité',tail:'@Dextérité',disarm:'Désarmement'},
     kalha:{mace:'Armes de mêlée',shield:'Armes de mêlée'},
@@ -58,7 +58,7 @@ function installVorkanaProgression(){
     if(c.initiative.note)c.initiative.note='Initiative confirmée, modificateur d’armure conservé.';
     for(const [k,n]of Object.entries({physical:'Dextérité',magical:'Perception',social:'Charisme'}))c.defenses[k]+=delta(n,1);
     if(c.defenses.physicalWithAnticipation!=null)c.defenses.physicalWithAnticipation=base.combat.defenses.physicalWithAnticipation+delta('Dextérité',1)+rank('Anticipation')-item('Anticipation',true).rank;
-    c.movement.combat+=delta('Dextérité',2);c.movement.run+=delta('Dextérité',2)*2;
+    c.movement={...base.combat.movement};
     const er=rank('Endurance')-item('Endurance',true).rank;
     c.health.death+=delta('Constitution',5)+endurance[0]*er;c.health.unconscious+=delta('Constitution',6)+endurance[1]*er;c.health.woundThreshold+=delta('Constitution',7);
     c.recovery.maxPerDay+=delta('Constitution',8);if(c.recovery.max!=null)c.recovery.max=c.recovery.maxPerDay;c.recovery.step+=stepDelta('Constitution');c.recovery.dice=edStepDiceLabel(c.recovery.step);
@@ -73,7 +73,7 @@ function installVorkanaProgression(){
     if(id==='ogunta')for(const s of P.referenceConfig.spells){const original=base.referenceConfig.spells.find(x=>x.id===s.id);if(original.effectStep!=null)s.effectStep=original.effectStep+stepDelta('Volonté');if(s.id!=='lance'&&/^7 (rounds|minutes)$/.test(original.duration))s.duration=String(rank('Incantation')+3)+' '+original.duration.split(' ')[1];if(s.id==='mist')s.text=original.text.replace('jusqu’à 4 attaques','jusqu’à '+rank('Incantation')+' attaques');if(s.id==='circle')s.effectLabel=original.effectLabel.replace('niveau 11','niveau '+(P.attributes.Volonté.step+5));}
     P.specializations=[...new Map([...(base.specializations||[]),...(ledger.specializations||[])].map(x=>[x.name||x,x])).values()];
     for(const a of NC_ACTIONS){const trait=NC_TRAIT_ACTIONS.find(t=>t.id===a.id);const source=trait?P.attributes[trait.key]:P.attributes[a.source]||(a.id==='intimidate'?P.attributes.Charisme:null)||(/halfm|halfMagic/i.test(a.id)?P.halfMagic:null)||item(a.label);if(source&&source.step!=null){a.step=source.step;a.dice=source.dice;if(source.value!=null)a.value=source.value;if(source.rank!=null&&a.hint)a.hint=a.hint.replace(/rang \d+/g,'rang '+source.rank);}for(const v of a.variants||[]){const n=Object.keys(P.attributes).find(n=>v.label.includes(n));if(n)Object.assign(v,P.attributes[n]);}}
-    P.legend.spent=Number(ledger.publishedSpent);P.legend.available=Math.max(0,P.legend.total-P.legend.spent);
+    P.legend.spent=Number(ledger.publishedSpent);P.legend.available=Math.max(0,P.legend.total+P.migrationED3.remboursement-P.legend.spent);
   }
   function commit(){ensure();recalculate();}
   function renderSummary(){

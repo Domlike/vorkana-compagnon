@@ -6,7 +6,7 @@
   const LOCAL_KEY = "earthdawn-room-envelope-v033";
   const CONFIG = window.EARTHDAWN_REALTIME_CONFIG || {};
   const params = new URLSearchParams(location.search);
-  const savedRoom = (() => { try { return localStorage.getItem("earthdawn_room_v033") || ""; } catch (_) { return ""; } })();
+  const savedRoom = (() => { try { return localStorage.getItem("earthdawn_room_ed3") || ""; } catch (_) { return ""; } })();
   const state = {
     role: "observer",
     playerId: "",
@@ -28,7 +28,7 @@
     const normalized = String(value || "cale-chaos").trim().toLowerCase()
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
-    return (normalized || "cale-chaos").slice(0, 64);
+    return "ed3-"+(normalized.replace(/^ed3-/, "") || "cale-chaos").slice(0,60);
   }
   function emit(name, detail) { window.dispatchEvent(new CustomEvent(name, { detail })); }
   function setStatus(status, note) {
@@ -363,7 +363,7 @@
     state.playerId = input.playerId || state.playerId;
     state.name = input.name || state.name;
     if (input.room) state.room = cleanRoom(input.room);
-    try { localStorage.setItem("earthdawn_room_v033", state.room); } catch (_) { /* facultatif */ }
+    try { localStorage.setItem("earthdawn_room_ed3", state.room); } catch (_) { /* facultatif */ }
     return api;
   }
   function start(room) {
@@ -396,7 +396,7 @@
     saveMail(); state.generation++; state.busy = false; state.flushing=false; state.retryAt = 0;
     state.pending = []; state.seen.clear(); state.presence = []; state.memory = "checking";
     state.localChannel = null; state.remoteChannel = null; state.remoteClient = null; state.started = false; state.room = next;
-    try { localStorage.setItem("earthdawn_room_v033", next); } catch (_) {}
+    try { localStorage.setItem("earthdawn_room_ed3", next); } catch (_) {}
     emit("vorkana-room-changed", { room: next });
     return start();
   }
@@ -410,7 +410,7 @@
     return url.href;
   }
   const api = {
-    roomLabel: (room = state.room) => room === "cale-chaos" ? "Table de Vorkana" : room,
+    roomLabel: (room = state.room) => room === "ed3-cale-chaos" ? "Table de Vorkana" : room,
     version: VERSION, liaison: 4,
     configure,
     start,

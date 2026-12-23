@@ -213,7 +213,7 @@ crSetEntry=function(id,k,v){const e=crEntry(id);if(e?.attackResult!=null&&['useK
 crMechanicalEditor=function(e){const a=crSelectedAction(e);let html=refOriginal.editor(e);html=html.replace('undefined','');if(a.stage==='hold')html='<div class="cr-note"><label><input type="checkbox" id="painHoldConfirmed"> Douleur encore actif, durée et concentration confirmées avec le MJ</label></div>'+html.replace('Défense / difficulté','Résultat de Volonté adverse');return refAttackOptions(e,a)+(a.spell?refSpellHint(a.spell):'')+html;};
 crPlanEntryEditor=function(){const e=crActiveEntry(),a=crSelectedAction(e);return refAttackOptions(e,a)+refOriginal.planEditor();};
 crRoundCosts=function(){
- const ammo=refAmmoCosts();let karma=0,effort=0,recoveries=0;
+ const ammo=refAmmoCosts();let karma=0,effort=crHasRun()?1:0,recoveries=0;
  for(const e of crSeq()){if(e.attackResult==null)continue;const a=crSelectedAction(e);if(!a)continue;if(e.usedKarma??crAttackKarma(a,e))karma++;effort+=Number(a.effort)||0;if(e.critical&&e.damageResult!=null&&refCriticalReady(e))effort++;recoveries+=a.recoveryCost||0;}
  const rs=crReactionState();effort+=P.combat.reactions.reduce((n,r)=>n+(rs.uses[r.id]||0)*r.effort,0);karma+=rs.karmaUsed||0;
  if(combatFlow().initiative!=null&&combatFlow().airDance)effort++;
@@ -238,10 +238,10 @@ crUseReaction=function(id,v=null){
  if(v!==null&&!refPositive(v)){alert('Saisir un résultat de dés valide.');return;}
  const karma=r.karma==='optional'&&!!document.getElementById('reactionKarma_'+id)?.checked;
  if(karma&&Number(L.draft.karma)<=crRoundCosts().karma){alert('Karma insuffisant.');return;}
- const step=Math.max(1,r.step-healthActionPenalty()),roll=v===null?edRollStep(step,karma?P.combat.karma.dice:''):{total:Number(v),detail:'Dés lancés à la table'};
+ const step=Math.max(1,r.step-healthActionPenalty()-(crHasRun()?2:0)),roll=v===null?edRollStep(step,karma?P.combat.karma.dice:''):{total:Number(v),detail:'Dés lancés à la table'};
  state.uses[id]=(state.uses[id]||0)+1;state.karmaUsed=(state.karmaUsed||0)+(karma?1:0);state.last={total:roll.total,detail:roll.detail,label:r.label};c.log.push(r.label+' : '+roll.total+(karma?' avec Karma':''));save();renderCombatFlow();
 };
-crReactionCards=function(){const s=crReactionState(),c=combatFlow();return P.combat.reactions.map(r=>{const remains=r.usesPerRound==null?'selon besoin':Math.max(0,r.usesPerRound-(s.uses[r.id]||0))+'/'+r.usesPerRound;const disabled=c.resourcesApplied||(r.usesPerRound!=null&&(s.uses[r.id]||0)>=r.usesPerRound);return `<div class="cr-action-preview"><b class="${r.actionCost?'sem-skill':'sem-t'}">${esc(r.label)}${r.actionCost?' — compétence':''}</b><small>Niveau ${Math.max(1,r.step-healthActionPenalty())} • ${remains} • Effort ${r.effort}</small><p class="cr-note">${esc(ARCHER_TALENT_EFFECTS[r.label])}</p>${r.karma==='optional'?`<label><input id="reactionKarma_${r.id}" type="checkbox"> Karma +${P.combat.karma.dice}</label>`:''}${r.id==='anticipation'?'<label><input id="anticipationAllowed" type="checkbox"> Initiative supérieure et nouvel adversaire vérifiés</label>':''}<div class="cr-actions"><button class="cr-btn" ${disabled?'disabled':''} onclick="crUseReaction('${r.id}')">🎲 Lancer</button></div><div class="cr-field"><label>Ou résultat de vos dés</label><input type="number" min="1" id="reactionManual_${r.id}"><button class="cr-btn" ${disabled?'disabled':''} onclick="crUseReaction('${r.id}',document.getElementById('reactionManual_${r.id}').value)">Enregistrer</button></div></div>`;}).join('')+(s.last?`<div class="cr-roll-box"><strong>${s.last.total}</strong> — ${esc(s.last.label)}<p>${esc(s.last.detail)}</p></div>`:'');};
+crReactionCards=function(){const s=crReactionState(),c=combatFlow();return P.combat.reactions.map(r=>{const remains=r.usesPerRound==null?'selon besoin':Math.max(0,r.usesPerRound-(s.uses[r.id]||0))+'/'+r.usesPerRound;const disabled=c.resourcesApplied||(r.usesPerRound!=null&&(s.uses[r.id]||0)>=r.usesPerRound);return `<div class="cr-action-preview"><b class="${r.actionCost?'sem-skill':'sem-t'}">${esc(r.label)}${r.actionCost?' — compétence':''}</b><small>Niveau ${Math.max(1,r.step-healthActionPenalty()-(crHasRun()?2:0))} • ${remains} • Effort ${r.effort}</small><p class="cr-note">${esc(ARCHER_TALENT_EFFECTS[r.label])}</p>${r.karma==='optional'?`<label><input id="reactionKarma_${r.id}" type="checkbox"> Karma +${P.combat.karma.dice}</label>`:''}${r.id==='anticipation'?'<label><input id="anticipationAllowed" type="checkbox"> Initiative supérieure et nouvel adversaire vérifiés</label>':''}<div class="cr-actions"><button class="cr-btn" ${disabled?'disabled':''} onclick="crUseReaction('${r.id}')">🎲 Lancer</button></div><div class="cr-field"><label>Ou résultat de vos dés</label><input type="number" min="1" id="reactionManual_${r.id}"><button class="cr-btn" ${disabled?'disabled':''} onclick="crUseReaction('${r.id}',document.getElementById('reactionManual_${r.id}').value)">Enregistrer</button></div></div>`;}).join('')+(s.last?`<div class="cr-roll-box"><strong>${s.last.total}</strong> — ${esc(s.last.label)}<p>${esc(s.last.detail)}</p></div>`:'');};
 if(REF.id==='barbak')P.combat.reactions.find(r=>r.id==='balance').usesPerRound=null;
 function refSetAirDance(v){const c=combatFlow();if(c.initiative!=null)return;c.airDance=!!v;save();renderCombatFlow();}
 function refSetTigerSpeed(v){const c=combatFlow();if(c.initiative!=null)return;c.tigerSpeed=!!v;save();renderCombatFlow();}
@@ -281,7 +281,7 @@ function refMagic(){
  if(c.active)for(const [id,round] of Object.entries(m.weaveRound))if(c.round>round+1){m.woven[id]=0;delete m.weaveRound[id];}
  return m;
 }
-function refSpell(id){return REF.spells.find(s=>s.id===id);}
+function refSpell(id){const x=REF.spells.find(s=>s.id===id);if(x?.id==='mist')x.castDN=Math.max(6,P.combat.defenses.magical);return x;}
 function refPrepared(s){return !!P.matrices?.some(m=>m.spell===s.name&&m.rank>=s.circle);}
 function refSpellHint(id){const s=refSpell(id);return s?`<div class="cr-note sem-thread"><b>${esc(s.name)}</b> • Cercle ${s.circle} • ${s.threads} filament(s) • ${esc(s.range)} • ${s.duration}<p>${esc(s.text)}</p></div>`:'';}
 function refSpellReady(a,executing){
@@ -317,7 +317,7 @@ function refOutSpell(id,stage,v=null){
  const karma=!!document.getElementById('spellKarma_'+id)?.checked;if(karma&&Number(L.draft.karma)<1){alert('Karma insuffisant.');return;}
  const step=grTalentStep(stage==='weave'?'Tissage de filament (Nécromancie)':'Incantation');
  const r=v===null?edRollStep(step,karma?P.combat.karma.dice:''):{total:Number(v),detail:'Dés lancés à la table',allOnes:!!document.getElementById('spellOnes_'+id)?.checked},degree=ncDegree(dn,r.total,r.allOnes),success=degree.success,m=refMagic();let gain=0;
- if(karma)mutate('karma',-1,s.name+' — '+stage,0,40);
+ if(karma)mutate('karma',-1,s.name+' — '+stage,0,P.combat.karma.max);
  if(stage==='weave'){for(const other of Object.keys(m.woven))if(other!==id)m.woven[other]=0;gain=refWeaveGain(s,degree);m.woven[id]=(m.woven[id]||0)+gain;delete m.weaveRound[id];}
  if(stage==='cast'){m.woven[id]=0;if(success)m.effects.push({id:crUid('spell'),spell:id,round:0,target:document.getElementById('spellTarget_'+id)?.value.trim()||'Hors combat',result:null,detail:''});}
  m.log.push({spell:id,stage,result:r.total,success,gain,round:0});refPropose(s.name+' — '+(stage==='weave'?'Tissage':'Incantation')+' '+r.total,(success?'Réussite':'Échec')+' contre '+dn+' • '+r.detail,{spell:id,stage,result:r.total,difficulty:dn,gain});
