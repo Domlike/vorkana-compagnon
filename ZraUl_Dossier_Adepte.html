@@ -2255,7 +2255,7 @@ body{background:#0d1511}.content{background:#0d1511}.identity-page{box-shadow:0 
 <details class="prog-callout"><summary style="cursor:pointer"><b>Archer · Mes talents et mes choix au cercle 4</b></summary>
 <div id="edRanks" style="overflow:auto"></div>
 <p><b>Cercle 4 · Tissage de filament (Tissage de flèche)</b><br>Possibilité de dépenser 1 point de Karma sur un test de Dextérité seule.</p>
-<p>Une option à choisir parmi les talents d’initié ou de novice encore disponibles. Endurance et Sprint sont déjà acquis.</p><div id="edOptions"></div>
+<p>Une option à choisir parmi les talents d’initié ou de novice encore disponibles. Endurance et Sprint sont déjà acquis.</p><div id="edOptions"></div><details><summary style="cursor:pointer">Capacités et bonus par cercle · ED3</summary><div id="edMilestones"></div><small>Player’s Guide p. 43 · Player’s Companion p. 25. Chaque bonus indiqué est un gain du cercle concerné.</small></details>
 <small>Player’s Guide ED3, p. 43. Les choix futurs restent soumis au MJ. Aucun achat automatique.</small></details>
 <details class="prog-callout" open><summary style="cursor:pointer"><b>Attributs · Prévoir un entraînement</b></summary>
 <p>Chaque attribut peut gagner trois points au total. Chaque achat ajoute 1 à la valeur. Le niveau augmente seulement si la valeur franchit un seuil.</p>
@@ -2308,10 +2308,13 @@ body{background:#0d1511}.content{background:#0d1511}.identity-page{box-shadow:0 
           <tr><td class="sem-sp">Spécialisations</td><td>0</td><td id="pend-specialization">0</td></tr>
           <tr><td class="sem-sk">Compétences</td><td>0</td><td id="pend-skill">0</td></tr>
           <tr><td class="sem-th">Filaments</td><td>0</td><td id="pend-thread">0</td></tr>
-          <tr><td class="sem-k">Karma</td><td>170</td><td id="pend-karma">0</td></tr>
+          <tr><td class="sem-k">Karma net</td><td id="zKarmaNet">20</td><td id="zKarmaPlan">0</td></tr>
+<tr><td colspan="3"><small>Achats <span id="zPurch">170</span> PL · remboursement ED3 <span id="zRefund">−150</span> PL</small></td></tr>
+<tr hidden style="display:none"><td>Karma brut</td><td>170</td><td id="pend-karma">0</td></tr>
           <tr><td class="sem-m">Objets magiques</td><td>0</td><td id="pend-magic">0</td></tr>
         </tbody>
-        <tfoot><tr><th>Total</th><th>6 570</th><th id="pend-total">0</th></tr></tfoot>
+        <tfoot><tr hidden style="display:none"><th>Total brut</th><th>6 570</th><th id="pend-total">0</th></tr>
+<tr><th>Total net</th><th id="zNetTable">6 420</th><th id="zPlanTotal">0</th></tr></tfoot>
       </table>
     </div>
 
@@ -2528,7 +2531,7 @@ body{background:#0d1511}.content{background:#0d1511}.identity-page{box-shadow:0 
 
   <section class="discipline-section">
     <div class="discipline-section-title">
-      <div><span class="section-number">03</span><h3>Trajectoire de l’Archer</h3></div>
+      <div><span class="section-number">03</span><h3>Trajectoire de l’Archer</h3><small>ED3 · 15 cercles · PG 43 et PC 25</small></div>
       <p>Une fiche de projection inspirée du concepteur de Discipline : acquis, prochain Cercle et horizon C1–C15.</p>
     </div>
 
@@ -3209,7 +3212,7 @@ const ARCHER_OPTIONAL_POOLS=[
   ]}
 ];
 
-const ARCHER_OPTIONAL_CHOSEN=new Set(["Esquive","Endurance","Sprint"]);
+function zOption(name){return P.talentsKnown.find(t=>t.discipline===false&&t.name===name.replace(/ *[(]6[/]5[)]$/,""))}
 
 const ARCHER_SPECIALIZATION_EFFECTS={
   "Blocage de projectiles":"L’Archer tire sur un projectile adverse pour l’arrêter juste avant l’impact. Test d’Arme de tir contre la Défense physique : Moyen/Bon fait manquer le projectile ; Excellent peut le laisser effleurer la cible pour 1 dommage ignorant l’armure. Effort 2.",
@@ -3245,42 +3248,20 @@ const ARCHER_SPECIALIZATIONS=[
   {name:"Flèche dans le dos",talent:"Ricochet",min:5,effort:"3",parentCircle:6}
 ].map(s=>({...s,effect:ARCHER_SPECIALIZATION_EFFECTS[s.name]||"Consulter la description complète de la spécialisation."}));
 
-const ARCHER_PATH=[
-  {c:1,e:"Arme de jetᴰ • Arme de tirᴰ • Marque mystiqueᴰ • Rituel de Karmaᴰ • Tir infaillibleᴰ",o:"Esquive",status:"Initié"},
-  {c:2,e:"Flèche de directionᴰ",o:"Endurance (6/5)",status:"Novice"},
-  {c:3,e:"Anticipationᴰ",o:"Sprint",status:"Novice"},
-  {c:4,e:"Tissage de filament (Tissage de flèche)ᴰ",o:"Choix Novice à déterminer",bonus:"1 point de Karma facultatif sur les tests de Dextérité seule",status:"Novice"},
-  {c:5,e:"Marque paralysanteᴰ • Rituel du maître fantômeᴰ",o:"Choix Compagnon à déterminer",bonus:"Karma sur les tests restreints de Perception",status:"Compagnon"},
-  {c:6,e:"Ricochetᴰ",o:"Choix Compagnon à déterminer",bonus:"+1 Défense physique",status:"Compagnon"},
-  {c:7,e:"Tir impressionnantᴰ",o:"Choix Compagnon à déterminer",bonus:"Karma sur les dommages des armes à distance",status:"Compagnon"},
-  {c:8,e:"Commandement • Deuxième tirᴰ",o:"Choix Compagnon à déterminer",bonus:"+1 Défense magique",status:"Compagnon"},
-  {c:9,e:"Œil d’aigleᴰ • Tir d’avertissementᴰ",o:"Choix Gardien à déterminer",bonus:"Karma sur récupération • +1 Initiative",blood:"Aptitude Flèche de sang : option à coût permanent — jamais automatique.",status:"Gardien"},
-  {c:10,e:"Domination des flèchesᴰ",o:"Choix Gardien à déterminer",bonus:"+1 Défense sociale",status:"Gardien"},
-  {c:11,e:"Tir en aveugleᴰ",o:"Choix Gardien à déterminer",bonus:"+1 Défense physique • +1 Initiative",status:"Gardien"},
-  {c:12,e:"Tir rapideᴰ",o:"Choix Gardien à déterminer",bonus:"+2 Défense sociale",status:"Gardien"},
-  {c:13,e:"Flèche hurlanteᴰ • Trame de talent",o:"Choix Maître à déterminer",bonus:"+1 Défense physique • Karma max +25",status:"Maître"},
-  {c:14,e:"Tir multipleᴰ",o:"Choix Maître à déterminer",bonus:"+1 Défense physique • +1 Défense magique • +1 Initiative • +1 récupération/jour",status:"Maître"},
-  {c:15,e:"Trame d’attribut • Arc de ventᴰ",o:"Choix Maître à déterminer",bonus:"+1 Défense magique • +1 Initiative • +1 récupération/jour",status:"Maître"}
-];
-const ed3Path={"talents":["Armes à projectiles, Armes de jet, Marque mystique, Rituel de Karma, Tir infaillible","Flèche de direction","Anticipation","Tissage de filament (Tissage de flèche)","Marque paralysante","Ricochet","Tir impressionnant","Deuxième tir","Œil d’aigle","Tir d’avertissement","Domination des flèches","Tir en aveugle","Tir multiple","Flèche hurlante","Arc de vent"],"options":[["Armes de mêlée","Déplacement silencieux","Escalade","Esquive","Pistage"],["Détection des armes","Don des langues","Endurance (6/5)","Flèche enflammée","Première impression","Saut de géant","Sprint","Tir longue portée"],["Analyse des créatures","Analyse des indices","Dissimulation d’objets","Lecture sur les lèvres","Rappel des projectiles","Rire encourageant","Sens empathique","Volonté de fer"],["Altération de projectile","Attaque critique","Attaque en course","Barrière de lames","Détection de la vie","Localisation du tireur","Tir rapide","Vivacité du tigre"],["Arme éthérée","Caméléon","Défense améliorée","Deuxième chance","Esprit du lion","Vision véritable"]],"traits":["Dextérité","Perception"],"special":"dommages à distance","higher":{"9":"Karma sur les tests de récupération.","13":"Le niveau du dé de Karma augmente de 1."}};
+const ed3Path={"talents": ["Armes à projectiles, Armes de jet, Marque mystique, Rituel de Karma, Tir infaillible", "Flèche de direction", "Anticipation", "Tissage de filament (Tissage de flèche)", "Marque paralysante", "Ricochet", "Tir impressionnant", "Deuxième tir", "Œil d’aigle", "Tir d’avertissement", "Domination des flèches", "Tir en aveugle", "Tir multiple", "Flèche hurlante", "Arc de vent"], "options": [["Armes de mêlée", "Déplacement silencieux", "Escalade", "Esquive", "Pistage"], ["Détection des armes", "Don des langues", "Endurance", "Flèche enflammée", "Première impression", "Saut de géant", "Sprint", "Tir longue portée"], ["Analyse des créatures", "Analyse des indices", "Dissimulation d’objets", "Lecture sur les lèvres", "Rappel des projectiles", "Rire encourageant", "Sens empathique", "Volonté de fer"], ["Altération de projectile", "Attaque critique", "Attaque en course", "Barrière de lames", "Détection de la vie", "Localisation du tireur", "Tir rapide", "Vivacité du tigre"], ["Arme éthérée", "Caméléon", "Défense améliorée", "Deuxième chance", "Esprit du lion", "Vision véritable"]], "traits": ["Dextérité", "Perception"], "bonuses": ["Demi-magie · Entretien et identification des armes à distance, des munitions et de leurs fabricants. Accès à la compétence de fabrication pour ces armes et munitions.", "+1 en Défense physique, déjà inclus. Endurance (6/5) est une option.", "Aucun bonus permanent supplémentaire.", "1 point de Karma facultatif sur un test de Dextérité seule.", "Vision de la flèche (Arrow’s Eye View) · Après le tir, 1 point d’Effort permet de voir depuis la pointe de la flèche jusqu’à la fin du round. L’Archer est alors harcelé et ses réactions visuelles subissent les pénalités de l’obscurité totale.", "1 point de Karma facultatif sur un test de Perception seule.", "1 point de Karma facultatif sur un test de dommages à distance.", "+1 en Défense physique.", "Création de flèche (Create Arrow) · Par action gratuite et pour 1 point d’Effort, créer une munition ordinaire qui disparaît à la fin du round. Répétable. Possibilité de dépenser 1 point de Karma sur un test de récupération.", "+1 en Défense physique et +1 au niveau d’Initiative.", "+1 en Défense magique, +1 en Défense sociale et 1 test de récupération supplémentaire par jour.", "+1 en Défense physique et +1 au niveau d’Initiative.", "Grêle de flèches (Hail of Arrows) · Une seule cible. Ajouter au tir jusqu’au niveau de Dextérité en projectiles supplémentaires. Chaque ajout coûte 1 point d’Effort et donne +2 au test de dommages si le tir touche. Seul le projectile initial peut être amélioré. +1 en Défense magique et +1 au niveau du dé de Karma.", "+1 en Défense physique et +1 au niveau d’Initiative.", "+1 en Défense magique, +1 en Défense sociale et 1 test de récupération supplémentaire par jour."]};
+const ARCHER_PATH=ed3Path.talents.map((t,i)=>{
+ const c=i+1,status=['Initié','Novice','Compagnon','Gardien','Maître'][Math.ceil(i/4)];
+ return {c,status,e:t.split(', ').join(' • '),o:['Esquive','Endurance (6/5)','Sprint'][i]||('Choix à déterminer · '+status),bonus:ed3Path.bonuses[i]};
+});
+
 {
  const effects=new Map(ARCHER_OPTIONAL_POOLS.flatMap(p=>p.items));
  ed3Path.options.forEach((names,i)=>{
  const pool=ARCHER_OPTIONAL_POOLS[i]??(ARCHER_OPTIONAL_POOLS[i]={status:i===3?'Gardien':'Maître',minCircle:i===3?9:13,maxCircle:i===3?12:15});
  pool.names=names;
- pool.items=names.map(n=>[n,effects.get(n)||'Option ED3 · consulter la notice du talent avant apprentissage.']);
+ pool.items=names.map(n=>[n,ARCHER_TALENT_EFFECTS[n]||effects.get(n)||'Option ED3 · consulter la notice du talent avant apprentissage.']);
  });
- for(const row of ARCHER_PATH){
- const n=row.c;
- if(n>8){row.e=ed3Path.talents[n-1];row.bonus=ed3Path.higher[n]||'';continue;}
- row.e=ed3Path.talents[n-1].split(', ').join(' • ');
- row.bonus=({4:'Karma sur les tests de '+ed3Path.traits[0]+' uniquement.',6:'Karma sur les tests de '+ed3Path.traits[1]+' uniquement.',7:'Karma · '+ed3Path.special+'.'})[n]||'';
- if(n===6&&P.characterId.toLowerCase().includes('kalzakath'))row.bonus+=' Vision astrale déjà acquise, aucun rachat.';
- if(n===2)row.bonus+='+1 Défense physique. Endurance est une option.';
- }
 }
-
-
 function disciplineTalentRank(name){
   const n=String(name||"").toLowerCase();
   const t=(P.talentsKnown||[]).find(x=>String(x.name||"").toLowerCase()===n);
@@ -3329,7 +3310,7 @@ function disciplineCircleCard(row){
   return `<article class="circle-card ${state}">
     <h4><span>Cercle ${row.c}</span><span class="circle-state">${stateLabel}</span></h4>
     <div class="circle-essential"><b>Talents de Discipline ED3</b><br>${row.e}</div>
-    ${row.bonus?`<div class="circle-bonus">${row.bonus}</div>`:""}
+    ${row.bonus?`<div class="circle-bonus" style="font-size:13px;line-height:1.45;color:#493b2c"><b>${[5,9,13].includes(row.c)?"Capacité spéciale":"Effet du cercle"}</b><br>${row.bonus}</div>`:""}
     <div class="circle-option"><b>Optionnel</b> • ${row.o}</div>
     ${row.blood?`<div class="blood-note">${row.blood}</div>`:""}
   </article>`;
@@ -3343,7 +3324,7 @@ function renderOptionalTalentExplorer(){
   const currentStatus=currentCircle<=1?"Initié":currentCircle<=4?"Novice":currentCircle<=8?"Compagnon":currentCircle<=12?"Gardien":"Maître";
   host.innerHTML=`<div class="optional-status-list">${ARCHER_OPTIONAL_POOLS.map(pool=>{
     const accessible=currentCircle>=pool.minCircle;
-    const selected=pool.items.filter(([name])=>ARCHER_OPTIONAL_CHOSEN.has(name)).length;
+    const selected=pool.items.filter(([name])=>zOption(name)).length;
     return `<details class="optional-status ${accessible?"accessible":"future"}" ${accessible?"open":""}>
       <summary>
         <span class="optional-status-title">
@@ -3355,11 +3336,11 @@ function renderOptionalTalentExplorer(){
       </summary>
       <div class="optional-talent-grid">
         ${pool.items.map(([name,effect])=>{
-          const chosen=ARCHER_OPTIONAL_CHOSEN.has(name);
+          const chosen=zOption(name);
           return `<div class="optional-talent-card ${chosen?"chosen":""} ${accessible?"":"future"}">
             <div class="optional-name">
               <b><span class="term-tip" tabindex="0" data-tip="${esc(effect)}">${esc(name)}</span></b>
-              ${chosen?`<span class="optional-badge chosen">Choisi</span>`:`<span class="optional-badge">${accessible?"Option":"Futur"}</span>`}
+              ${chosen?`<span class="optional-badge chosen">Choisi · C${chosen.circle}</span>`:`<span class="optional-badge">${accessible?"Option":"Futur"}</span>`}
             </div>
             <small>${chosen?"Fait partie de la trajectoire actuelle de Zra’Ul.":accessible?`Peut être choisi à un Cercle de statut ${currentStatus} ou inférieur, sous réserve des règles de progression.`:`Devient accessible à partir du statut ${pool.status}.`}</small>
           </div>`;
@@ -3449,8 +3430,8 @@ function renderTalents(){
     const visible=ARCHER_PATH.filter(x=>x.c<=8).map(disciplineCircleCard).join("");
     const later=ARCHER_PATH.filter(x=>x.c>=9).map(disciplineCircleCard).join("");
     path.innerHTML=`<div class="discipline-path-grid">${visible}</div>
-      <details class="path-more">
-        <summary>Afficher les Cercles de Gardien et de Maître (9–15)</summary>
+      <details class="path-more" open>
+        <summary>Gardien et Maître · cercles 9 à 15</summary>
         <div class="discipline-path-grid">${later}</div>
       </details>`;
   }
@@ -5997,6 +5978,13 @@ function renderProgressBudget(){
     const el=$id("pend-"+d); if(el)el.textContent=fmt(pendingDomain(d));
   }
   $id("pend-total").textContent=fmt(total);
+  $id("zPlanTotal").textContent=fmt(total);
+  const refund=Number(P.migrationED3.remboursement);
+  $id("zPurch").textContent=fmt(Number(L.progressionLedger?.confirmed?.karma??170));
+  $id("zKarmaPlan").textContent=fmt(pendingDomain("karma"));
+  $id("zRefund").textContent="−"+fmt(refund);
+  $id("zKarmaNet").textContent=fmt(Number(L.progressionLedger?.confirmed?.karma??170)-refund);
+  $id("zNetTable").textContent=fmt(P.legend.spent-refund);
 }
 function renderCircle4(){
   const r=circle4Readiness();
@@ -6103,6 +6091,7 @@ function edRender(){
  $id("edPlan").innerHTML="<b>Avec les propositions · "+done.length+"/7 talents au rang 4 ou plus</b><br>"+(ok?"Seuil prévu atteint. Seuls les achats validés et intégrés ouvrent le passage.":"Minimum restant pour les rangs · "+fmt(need)+" PL. Budget après préparation · "+fmt(progressionRemain())+" PL.");
  $id("edRanks").innerHTML='<table class="talent-ready-table"><thead><tr><th>C.</th><th>Talent</th><th>Nature</th><th>Acquis</th><th>Prévu</th></tr></thead><tbody>'+[...ts].sort((a,b)=>a.circle-b.circle||Number(b.discipline)-Number(a.discipline)).map(t=>'<tr><td>'+t.circle+'</td><td>'+esc(t.name)+'</td><td>'+(t.discipline?'Discipline':'Option')+'</td><td>'+t.rank+'</td><td>'+ranks[t.name]+'</td></tr>').join('')+'</tbody></table>';
  $id("edOptions").textContent="Initié — Escalade · Armes de mêlée · Déplacement silencieux · Pistage. Novice — Détection des armes · Première impression · Flèche enflammée · Saut de géant · Tir longue portée · Don des langues.";
+ $id("edMilestones").innerHTML=ARCHER_PATH.map(row=>'<p><b>C'+row.c+' · '+(row.c<=P.circle?'Acquis':'À venir')+' · '+esc(row.e)+'</b><br>'+esc(row.bonus)+'</p>').join('');
  const box=$id("edAttr");box.replaceChildren();
  for(const n of Object.keys(P.attributes)){
   const a=edAttrPlan(n),b=document.createElement("button");b.type="button";b.style.cssText="text-align:left;padding:12px;white-space:normal;line-height:1.55;border:1px solid #aa905b77;border-radius:10px;background:#a5803710;color:inherit;cursor:pointer";
