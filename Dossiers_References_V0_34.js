@@ -179,11 +179,14 @@ crAddMechanical=function(id){
 };
 crAddMovement=function(mode='combat'){if(mode==='run'&&crSeq().some(e=>e.kind!=='movement'&&e.actionId!=='sprint')){alert('La course doit rester seule, éventuellement accompagnée de Sprint.');return;}if(mode==='run'&&crSeq().some(e=>e.actionId==='sprint')&&!crSeq().some(e=>e.kind==='movement')){if(!crRequireEditablePlan()||!crCanAddSlot('movement'))return;crSeq().push({id:crUid('move'),kind:'movement',label:'Course',mode:'run',meters:P.combat.movement.run,status:'planned'});crTouchPlan();save();renderCombatFlow();return;}refOriginal.move(mode);};
 refReactionSummary=function(){return P.combat.reactions.map(r=>r.label+' : niveau '+r.step+' / '+r.dice+', '+(r.usesPerRound==null?'selon besoin':r.usesPerRound+' utilisations')+(r.actionCost?' • action simple':' • hors plafond d’actions')).join(' ; ');};
+function refDragonEyeActive(e,a){
+ return REF.id==='kalzakath'&&!!e?.eye&&!!crWeaponFor(a)?.ranged;
+}
 function refAttackOptions(e,a){
  if(!e||!a)return '';
  const w=crWeaponFor(a),locked=e.attackResult!=null||combatFlow().resourcesApplied;
  let out='';
- if(REF.id==='kalzakath'&&w?.ranged)out+=`<div class="cr-note sem-magic"><label><input type="checkbox" ${e.eye?'checked':''} ${locked?'disabled':''} onchange="refSetAttackFlag('eye',this.checked)"> Œil de Dragon : +2 au niveau d’attaque à distance uniquement</label><small>Bonus appliqué une seule fois. Les 2 dommages permanents sont déjà compris dans les seuils.</small></div>`;
+ if(REF.id==='kalzakath'&&w?.ranged)out+=`<div class="cr-note sem-magic"><label><input type="checkbox" ${e.eye?'checked':''} ${locked?'disabled':''} onchange="refSetAttackFlag('eye',this.checked)"> Œil de Dragon · +2 à cette attaque à distance · 1 Effort</label><small>Coût par attaque, même en cas d’échec. Aucun bonus aux dommages. Les 2 dommages permanents sont déjà compris dans les seuils.</small></div>`;
  if(REF.id==='kalzakath'&&w?.ammo==='arrows')out+=`<div class="cr-field"><label>Carquois : ${Number(L.draft.arrows)||0} ordinaires • ${Number(L.draft.sisterArrows)||0} renforcées par Kalha</label><select ${locked?'disabled':''} onchange="refSetAttackFlag('projectile',this.value)"><option value="normal" ${e.projectile!=='sister'?'selected':''}>Flèche ordinaire</option><option value="sister" ${e.projectile==='sister'?'selected':''}>Flèche renforcée par Kalha — +1 aux dommages</option></select></div>`;
  if(REF.critical&&a.damageDice)out+=`<div class="cr-note sem-skill"><label><input type="checkbox" ${e.critical?'checked':''} ${!refCriticalReady(e)||e.damageResult!=null||combatFlow().resourcesApplied?'disabled':''} onchange="refSetAttackFlag('critical',this.checked)"> Attaque critique : +${REF.critical} niveaux aux dommages, Effort 1</label><small>Excellent ou mieux requis ; compétence sans Karma.</small></div>`;
  if(a.id==='kick')out+=`<div class="cr-field"><label><input type="checkbox" ${e.kickAllowed?'checked':''} ${locked?'disabled':''} onchange="refSetAttackFlag('kickAllowed',this.checked)"> Initiative supérieure à la cible et jambe libre, vérifiées avec le MJ</label></div>`;
@@ -191,7 +194,7 @@ function refAttackOptions(e,a){
 }
 function refSetAttackFlag(k,v){const e=crActiveEntry();if(!e||combatFlow().resourcesApplied)return;if(k==='critical'){if(!refCriticalReady(e)||e.damageResult!=null)return;}else if(e.attackResult!=null)return;e[k]=v;save();renderCombatFlow();}
 function refCriticalReady(e){const d=crDegree(e);return !!d&&['excellent','extraordinary','extra'].includes(d.key)||!!d&&/Excellent|Extraordinaire/.test(d.label);}
-crAttackStepInfo=function(a=crSelectedAction(),e=crActiveEntry()){if(!a||!e)return null;const w=crWeaponFor(a),baseStep=Number(a.attackStep),eye=REF.id==='kalzakath'&&w?.ranged&&e.eye?2:0,wound=-healthActionPenalty(),situational=Math.trunc(Number(e.levelMod)||0)+eye,final=edStepSpec(Math.max(1,baseStep+wound+situational));return {baseStep,wound,situational,final};};
+crAttackStepInfo=function(a=crSelectedAction(),e=crActiveEntry()){if(!a||!e)return null;const w=crWeaponFor(a),baseStep=Number(a.attackStep),eye=refDragonEyeActive(e,a)?2:0,wound=-healthActionPenalty(),situational=Math.trunc(Number(e.levelMod)||0)+eye,final=edStepSpec(Math.max(1,baseStep+wound+situational));return {baseStep,wound,situational,final};};
 crDamageProfile=function(a=crSelectedAction(),e=crActiveEntry()){const w=crWeaponFor(a);if(!w?.damageDice)return {step:null,dice:null,label:'—',reinforced:false};const critical=REF.critical&&e?.critical&&refCriticalReady(e)?REF.critical:0,reinforced=REF.id==='kalzakath'&&w.ammo==='arrows'&&e?.projectile==='sister'?1:0,step=(REF.id==='kalzakath'&&w.id==='warbow_reinforced'?w.damageStep-1:w.damageStep)+critical+reinforced,dice=edStepDiceLabel(edStepSpec(step));return {step,dice,label:'Niveau '+step+' / '+dice+(critical?' • critique +'+critical:'')+(reinforced?' • Kalha +1':''),reinforced:!!reinforced};};
 function refAmmoCosts(){const out={arrows:0,sisterArrows:0,daggersThrown:0};for(const e of crSeq()){if(e.attackResult==null)continue;const w=crWeaponFor(crSelectedAction(e));if(w?.ammo==='arrows')out[e.projectile==='sister'?'sisterArrows':'arrows']++;if(w?.ammo==='daggers')out.daggersThrown++;}return out;}
 function refBeforeAttack(){
@@ -213,12 +216,12 @@ crSetEntry=function(id,k,v){const e=crEntry(id);if(e?.attackResult!=null&&['useK
 crMechanicalEditor=function(e){const a=crSelectedAction(e);let html=refOriginal.editor(e);html=html.replace('undefined','');if(a.stage==='hold')html='<div class="cr-note"><label><input type="checkbox" id="painHoldConfirmed"> Douleur encore actif, durée et concentration confirmées avec le MJ</label></div>'+html.replace('Défense / difficulté','Résultat de Volonté adverse');return refAttackOptions(e,a)+(a.spell?refSpellHint(a.spell):'')+html;};
 crPlanEntryEditor=function(){const e=crActiveEntry(),a=crSelectedAction(e);return refAttackOptions(e,a)+refOriginal.planEditor();};
 crRoundCosts=function(){
- const ammo=refAmmoCosts();let karma=0,effort=crHasRun()?1:0,recoveries=0;
- for(const e of crSeq()){if(e.attackResult==null)continue;const a=crSelectedAction(e);if(!a)continue;if(e.usedKarma??crAttackKarma(a,e))karma++;effort+=Number(a.effort)||0;if(e.critical&&e.damageResult!=null&&refCriticalReady(e))effort++;recoveries+=a.recoveryCost||0;}
+ const ammo=refAmmoCosts();let eyeEffort=0,karma=0,effort=crHasRun()?1:0,recoveries=0;
+ for(const e of crSeq()){if(e.attackResult==null)continue;const a=crSelectedAction(e);if(!a)continue;if(e.usedKarma??crAttackKarma(a,e))karma++;effort+=Number(a.effort)||0;if(refDragonEyeActive(e,a))eyeEffort++;if(e.critical&&e.damageResult!=null&&refCriticalReady(e))effort++;recoveries+=a.recoveryCost||0;}
  const rs=crReactionState();effort+=P.combat.reactions.reduce((n,r)=>n+(rs.uses[r.id]||0)*r.effort,0);karma+=rs.karmaUsed||0;
  if(combatFlow().initiative!=null&&combatFlow().airDance)effort++;
  if(combatFlow().initiative!=null&&combatFlow().tigerSpeed)effort++;
- return {...ammo,karma,effort,recoveries,specialProjectile:0};
+ return {...ammo,karma,effort:effort+eyeEffort,eyeEffort,recoveries,specialProjectile:0};
 };
 crApplyRoundCosts=function(){
  const c=combatFlow();if(c.resourcesApplied)return;const x=crRoundCosts();

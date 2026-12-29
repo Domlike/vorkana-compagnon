@@ -274,13 +274,120 @@
       };
     }
     window.addEventListener('vorkana-room-changed',()=>dogPanel(null));
+    let guide=null;
+    const guided=()=>guide&&guide.room===room()&&combatFlow().active&&guide.round===Number(combatFlow().round)&&guide;
+    const ended=()=>records().find(r=>current(r)&&r.kind==='turnEnd'&&r.stage!=='review');
+    function follow(){
+      const g=guided(),c=combatFlow();
+      if(!g||surprised()||!g.playing)return;
+      if(g.phase==='declaration')c.phase='action';
+      if(g.phase==='initiative'&&!g.edit)c.phase='initiative';
+      if(g.phase==='action'&&!g.manual){
+        if(g.mine&&!ended()){
+          const e=crActiveEntry();
+          c.phase=e?.kind==='mechanical'&&e.attackResult!=null&&e.status!=='done'?'resolution':'realisation';
+        }else if(g.done||ended()||g.over)c.phase='summary';
+      }
+    }
+    api.finishTurn=function(){
+      const g=guided(),c=combatFlow();
+      if(!g?.mine||ended()||surprised()||!connected())return;
+      if(crSeq().some(e=>e.status!=='done')&&!confirm("Il reste des actions prévues. Signaler quand même la fin du tour au MJ ?"))return;
+      const r={id:uid(),revision:1,room:room(),playerId:P.playerId,encounter:book().encounter,round:Number(c.round),kind:'turnEnd',label:'Tour terminé',stage:'pending',sentAt:0};
+      book().records.push(r);g.manual=false;c.phase='summary';save();send(r,true);renderCombatFlow();
+    };
+    api.manual=function(){
+      const g=guided();if(!g)return;
+      g.manual=!g.manual;g.edit=false;renderCombatFlow();
+    };
+    api.resumePlan=function(){
+      const g=guided();if(!g||combatFlow().planLocked)return;
+      g.edit=true;combatFlow().phase='action';renderCombatFlow();
+    };
+    wrap('crSendPlan',old=>function(){
+      if(guided())guide.edit=false;
+      return old.apply(this,arguments);
+    });
+    function waitingReactions(){
+      if(typeof crReactionCards==='function')return crReactionCards();
+      const view=document.createElement('template');
+      view.innerHTML=crRenderRealisation();
+      return view.content.querySelector('.cr-grid > .cr-card:last-child')?.innerHTML||'';
+    }
+    function displayGuide(){
+      const g=guided(),c=combatFlow(),host=document.getElementById('combatPhasePanel'),track=document.getElementById('combatPhaseTrack');
+      let bar=document.getElementById('cxGuide'),ping=document.getElementById('cxTurnPing');
+      if(!host||!track||!g?.playing||surprised()){
+        bar?.remove();ping?.remove();if(track)track.hidden=false;return;
+      }
+      if(!bar){
+        bar=document.createElement('div');bar.id='cxGuide';bar.setAttribute('role','status');track.before(bar);
+      }
+      const mine=g.mine&&!ended(),init=c.initiative!=null&&c.initiative!=='';
+      const waiting=g.phase==='action'&&!mine&&!g.done&&!ended()&&!g.over;
+      const plan=c.planStatus==='acknowledged'?'Intentions reçues par le MJ':c.planStatus==='sent'?'Envoi en cours':c.planStatus==='rejected'?'Plan refusé · à corriger':'Plan à confirmer';
+      let title='Déclaration',tip='Prépare tes actions et confirme tes intentions.';
+      if(g.phase==='declaration'&&c.planStatus==='acknowledged')tip='Attends que le MJ ouvre l’initiative.';
+      if(g.phase==='initiative'){title='Initiative';tip=g.edit?'Confirme tes intentions pour revenir à l’initiative.':init?'Attends ton tour.':'Lance ton initiative ou saisis ton résultat.';}
+      if(g.phase==='action'){
+        title=mine?'À toi de jouer':waiting?'En attente de ton tour':g.over?'Fin du round':'Tour terminé';
+        tip=mine?(c.phase==='resolution'?'Vérifie le résultat et lance les dommages si nécessaire.':'Joue tes actions, puis signale la fin de ton tour.'):g.over?'Vérifie tes consommations avant le prochain round.':'Tu peux encore réagir aux attaques.';
+      }
+      if(mine&&!ping){
+        ping=document.createElement('button');ping.id='cxTurnPing';ping.textContent='À toi de jouer · Combat';
+        ping.onclick=()=>{openPage('combat');bar.scrollIntoView({block:'start'});};
+        document.body.append(ping);
+      }else if(!mine)ping?.remove();
+      bar.className=mine?'cx-mine':'';
+      bar.innerHTML=`<div><strong>Round ${g.round} · ${title}</strong><div>${tip}</div><small>${plan}${init?' · Initiative '+html(c.initiative):''}${ended()?.stage==='pending'?' · Fin de tour en cours d’envoi':''}</small></div><button class="cr-btn" onclick="VorkanaCombatExchange.manual()">${g.manual?'Reprendre le guidage':'Navigation libre'}</button>`;
+      track.hidden=!g.manual;
+      if(!g.manual&&c.phase==='summary'&&!g.over){
+        host.querySelectorAll('[onclick="crApplyRoundCosts()"]').forEach(btn=>{btn.disabled=true;btn.textContent='Bilan disponible en fin de round';});
+      }
+      if(g.manual)return;
+      if(waiting||(g.phase==='initiative'&&init&&!g.edit)){
+        host.innerHTML='<div class="cr-card"><h3>Réactions défensives</h3>'+waitingReactions()+'</div>';
+      }else{
+        host.querySelectorAll('.cr-phase-footer').forEach(el=>el.remove());
+        const planBtn=host.querySelector('[onclick="crSendPlan()"]');
+        if(planBtn)planBtn.textContent='Je confirme mes intentions';
+        if(g.phase==='initiative'&&!init&&!g.edit){
+          host.insertAdjacentHTML('afterbegin','<button class="cr-btn" onclick="VorkanaCombatExchange.resumePlan()">Revoir mes intentions</button>');
+        }
+        if(c.phase==='resolution'){
+          const e=crActiveEntry();
+          const roll=host.querySelector('[onclick="crRollDamage()"]');
+          if(roll&&e?.damageResult!=null)roll.hidden=true;
+          if(roll&&e?.damageResult==null)host.querySelectorAll('[onclick^="crMarkEntryDone"]').forEach(el=>el.classList.remove('primary'));
+          host.insertAdjacentHTML('afterbegin','<button class="cr-btn" onclick="VorkanaCombatExchange.manual();crGoPhase(\'realisation\')">Revoir le jet d’attaque</button>');
+        }
+        if(mine){
+          const ready=crSeq().every(e=>e.status==='done');
+          host.insertAdjacentHTML('beforeend',`<div class="cr-actions"><button class="cr-btn ${ready?'primary':''}" onclick="VorkanaCombatExchange.finishTurn()">J’ai terminé mon tour</button></div>`);
+        }else if(g.phase==='action'&&!g.over){
+          host.insertAdjacentHTML('beforeend','<div class="cr-card"><h3>Réactions défensives</h3>'+waitingReactions()+'</div>');
+        }
+      }
+    }
+    style.textContent+='#cxGuide{position:sticky;top:0;z-index:12;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#253841;color:white;border-radius:10px;padding:12px 16px;margin:10px 0;scroll-margin-top:80px}#cxGuide.cx-mine,#cxTurnPing{background:#11604c;color:white}#cxGuide small{color:#f6dfa6}#cxGuide strong{font-size:1.15em}#cxGuide button{background:#fff;color:#253841}#combatPhaseTrack[hidden],body:has(#page-combat.active) #cxTurnPing{display:none!important}#cxTurnPing{position:fixed;right:16px;bottom:75px;z-index:10000;border:2px solid #e6ca82;border-radius:24px;padding:13px 20px;cursor:pointer;font-weight:bold}';
     const oldSnapshot=applyCockpitSnapshot;
     applyCockpitSnapshot=function(d){
       if(!newer(d))return false;
       const previousRound=combatFlow().round,active=crActiveEntry()?.id;
       const focused=document.activeElement,focus=focused&&document.getElementById('combatPhasePanel')?.contains(focused)?{id:focused.id,onchange:focused.getAttribute('onchange'),value:focused.value,start:focused.selectionStart,end:focused.selectionEnd}:null;
       if(d.combat?.encounterId&&book().encounter&&book().encounter!==d.combat.encounterId){L.combatFlow=crDefault(false,'cockpit');}
+      const cg=d.combat,previousGuide=guide;
+      guide=cg?.active&&cg.guide?{...cg.guide,phase:cg.phase,round:Number(cg.round),room:room(),encounter:cg.encounterId}:null;
+      if(guide&&previousGuide&&['phase','mine','round','room','encounter','over'].every(k=>guide[k]===previousGuide[k])){
+        guide.manual=previousGuide.manual;guide.edit=previousGuide.edit;
+      }
+      const priorSurprise=book().surpriseRound;
+      book().surpriseRound=d.combat?.active&&d.combat.conditions?.surprised?Number(d.combat.round):null;
       oldSnapshot.apply(this,arguments);
+      if(guide?.initiative!=null&&combatFlow().initiative==null){
+        combatFlow().initiative=guide.initiative;combatFlow().planLocked=true;
+      }
+      if(guide||previousGuide||priorSurprise!==book().surpriseRound)renderCombatFlow();
       if(d.exchangeStamp)book().stamps[room()]=copy(d.exchangeStamp);
       if(d.combat?.exchangeVersion){book().encounter=d.combat.encounterId;book().room=room();book().paid=d.combat.paid||{};}
       save();renderStatus();
@@ -300,16 +407,51 @@
       if(!connected()||!e||(e.attackResult==null&&e.result==null))return;
       const a=crSelectedAction(e)||(['sprint','anticipation'].includes(e.kind)?{id:e.kind,label:e.label||e.kind}:null);if(!a)return;
       let r=records().find(r=>current(r)&&r.kind==='action'&&r.entryId===e.id);
-      const data={actionId:a.id,label:a.label,target:e.target||combatFlow().declaration.target||'',option:combatFlow().declaration.option,attack:e.attackResult??e.result,damage:e.damageResult??null,allOnes:!!e.attackAllOnes,attackDetail:e.attackDetail||e.detail||'',damageDetail:e.damageDetail||'',karma:!!(e.usedKarma??crAttackKarma(a,e)),step:e.cxAttackStep||(e.kind==='mechanical'?crAttackStepInfo(a,e)?.final.step:0),damageStep:crDamageProfile(a,e)?.step};
+      const data={changes:e.intentChanges||0,actionId:a.id,label:a.label,target:e.target||combatFlow().declaration.target||'',option:combatFlow().declaration.option,attack:e.attackResult??e.result,damage:e.damageResult??null,allOnes:!!e.attackAllOnes,attackDetail:e.attackDetail||e.detail||'',damageDetail:e.damageDetail||'',karma:!!(e.usedKarma??crAttackKarma(a,e)),step:e.cxAttackStep||(e.kind==='mechanical'?crAttackStepInfo(a,e)?.final.step:0),damageStep:crDamageProfile(a,e)?.step};
       const signature=JSON.stringify(data);if(r?.signature===signature)return;
       if(!r){r={id:uid(),revision:0,room:room(),playerId:P.playerId,encounter:book().encounter,round:Number(combatFlow().round),entryId:e.id,kind:'action'};book().records.push(r);}
       if(terminal(r))return;
       Object.assign(r,data,{revision:r.revision+1,signature,stage:'pending',sentAt:0});save();send(r,true);renderStatus();
     }
-    function priorBlocked(e){const i=crSeq().findIndex(x=>x.id===e?.id);return crSeq().slice(0,i).some(x=>x.kind==='mechanical'&&records().find(r=>current(r)&&r.entryId===x.id&&r.kind==='action')?.stage!=='applied');}
+    function priorBlocked(e){
+      if(!e)return false;
+      return crSeq().slice(0,crSeq().indexOf(e)).some(x=>{
+        if(x.kind!=='mechanical')return false;
+        const r=records().find(r=>current(r)&&r.entryId===x.id&&r.kind==='action');
+        return !r||r.stage==='review'||(r.stage!=='applied'&&x.status!=='done');
+      });
+    }
+    function editable(e){
+      return combatFlow().planLocked&&!combatFlow().resourcesApplied&&!surprised()&&e?.kind==='mechanical'&&e.status!=='done'&&e.attackResult==null&&e.damageResult==null&&!records().some(r=>current(r)&&r.entryId===e.id);
+    }
+    function choices(e){
+      return P.combat.actions.filter(a=>a.id===e.actionId||(crActionClass(a.id)===crActionClass(e.actionId)&&!/^second/.test(a.id)&&!/^second/.test(e.actionId)&&!crSeq().some(x=>x.actionId===a.id)));
+    }
+    api.changeIntent=function(index){
+      const e=crSeq()[index],el=document.getElementById('cxIntent'+index);
+      if(!editable(e)||!el||el.dataset.entry!==e.id)return;
+      const a=choices(e).find(x=>x.id===el.querySelector('select').value);
+      const target=el.querySelector('input').value.trim();
+      if(!a)return;
+      if(!target&&(e.target||combatFlow().declaration.target))return alert('Indique la nouvelle cible.');
+      if(a.id===e.actionId&&target===(e.target||combatFlow().declaration.target||''))return;
+      if(a.id!==e.actionId){
+        if(crSeq().some(x=>/^second/.test(x.actionId)))return alert('La deuxième attaque dépend de la première. Vérifie le changement avec le MJ.');
+        Object.assign(e,{actionId:a.id,label:a.label,useKarma:false,projectile:'normal',levelMod:0,surprise:false});
+      }
+      e.target=target;e.intentChanges=(e.intentChanges||0)+1;
+      crSendPlan();
+    };
+    function intentPanel(){
+      return crSeq().map((e,i)=>!editable(e)?'':`<details id="cxIntent${i}" data-entry="${html(e.id)}"><summary>Changer d’intention · ${html(e.label)}${e.intentChanges?' · difficulté +'+2*e.intentChanges:''}</summary>
+        <label>Action <select>${choices(e).map(a=>`<option value="${html(a.id)}" ${a.id===e.actionId?'selected':''}>${html(a.label)}</option>`).join('')}</select></label>
+        <label>Cible <input value="${html(e.target||combatFlow().declaration.target||'')}"></label>
+        <button type="button" onclick="VorkanaCombatExchange.changeIntent(${i})">Transmettre · difficulté +${2*((e.intentChanges||0)+1)}</button>
+        <small>Initiative conservée. Vérifie la défense de base de la nouvelle cible.</small></details>`).join('');
+    }
     for(const name of ['crRollAttack','crSetManualAttack','crRollDamage','crSetManualDamage','crRollSprint','crRollAnticipation'])wrap(name,old=>function(v){
       const e=crActiveEntry();if(connected()){
-        if(priorBlocked(e)){alert('Le MJ doit d’abord appliquer les conséquences de l’action précédente. Votre action suivante est prête ici.');return;}
+        if(priorBlocked(e)){alert('Termine le jet précédent ou vérifie son signalement. Votre action suivante est prête ici.');return;}
         const r=records().find(r=>current(r)&&r.entryId===e?.id&&r.kind==='action');if(r?.stage==='applied'){alert('Cette action a déjà été appliquée. Demandez au MJ pour la corriger.');return;}
       }
       if(name.includes('Manual')&&(v==null||String(v).trim()===''||!Number.isFinite(Number(v)))){alert('Indiquez le résultat de vos dés.');return;}
@@ -337,7 +479,7 @@
     wrap('crApplyRoundCosts',old=>function(){
       if(!connected())return old.apply(this,arguments);
       const c=combatFlow();if(c.resourcesApplied)return;
-      if(records().some(r=>current(r)&&r.kind!=='costs'&&r.stage!=='applied')){alert('Attendez la validation des résultats par le MJ avant le bilan des consommations.');return;}
+      if(records().some(r=>current(r)&&r.kind!=='costs'&&r.kind!=='turnEnd'&&r.stage!=='applied')){alert('Attendez la validation des résultats par le MJ avant le bilan des consommations.');return;}
       const costs=crRoundCosts(),original=crRoundCosts;
       try{crRoundCosts=()=>({...costs,karma:0,effort:0,recoveries:0});old.apply(this,arguments);}finally{crRoundCosts=original;}
       if(!c.resourcesApplied)return;
@@ -371,14 +513,28 @@
     function renderStatus(){
       const host=document.getElementById('combatPhasePanel');if(!host)return;let box=document.getElementById('cxPlayerStatus');
       if(!box){box=document.createElement('section');box.id='cxPlayerStatus';box.className='cx-panel';host.prepend(box);}
-      const rows=records().filter(r=>current(r)||r.stage==='review'||!terminal(r));
-      box.innerHTML=connected()?`<b>Transmission des résultats</b><small>Le MJ confirme chaque conséquence avant le jet de l’action suivante. Vous pouvez utiliser vos propres dés.</small>${rows.map(r=>`<p><b>R${r.round} · ${html(r.label)}</b> — <span class="cx-stage cx-${r.stage}">${labels[r.stage]||'À vérifier'}</span>${r.note?'<small>'+html(r.note)+'</small>':''}${r.targetEffect?`<small>${html(r.targetEffect.name)} : ${r.targetEffect.prone?'À terre (−3 attaque, DP et DM)':'n’est pas à terre'}. ${r.targetEffect.proneChanged?'Vérifiez la difficulté de l’action suivante avec le MJ.':''}</small>`:''}</p>`).join('')}<button type="button" onclick="VorkanaCombatExchange.retry()">Vérifier / renvoyer les résultats en attente</button>`:records().some(r=>!terminal(r))?'<b>Des résultats restent en attente pour cette salle.</b><p>Ils seront renvoyés automatiquement à la reconnexion.</p>':'';
+      const rows=records().filter(r=>r.kind!=='turnEnd'&&(current(r)||r.stage==='review'||!terminal(r)));
+      box.innerHTML=connected()?`<b>Transmission des résultats</b><small>Les jets partent automatiquement. Le MJ applique les conséquences. Vous pouvez utiliser vos propres dés.</small>${rows.map(r=>`<p><b>R${r.round} · ${html(r.label)}</b> — <span class="cx-stage cx-${r.stage}">${labels[r.stage]||'À vérifier'}</span>${r.note?'<small>'+html(r.note)+'</small>':''}${r.targetEffect?`<small>${html(r.targetEffect.name)} : ${r.targetEffect.prone?'À terre (−3 attaque, DP et DM)':'n’est pas à terre'}. ${r.targetEffect.proneChanged?'Vérifiez la difficulté de l’action suivante avec le MJ.':''}</small>`:''}</p>`).join('')}<button type="button" onclick="VorkanaCombatExchange.retry()">Vérifier / renvoyer les résultats en attente</button>`:records().some(r=>!terminal(r))?'<b>Des résultats restent en attente pour cette salle.</b><p>Ils seront renvoyés automatiquement à la reconnexion.</p>':'';
       if(!connected()&&rows.some(r=>r.stage==='review'))box.innerHTML='<b>Résultats à vérifier avec le MJ</b>'+rows.filter(r=>r.stage==='review').map(r=>`<p>R${r.round} · ${html(r.label)} — ${html(r.note)}</p>`).join('');
+      if(combatFlow().active&&!surprised()&&!ended())box.insertAdjacentHTML('beforeend',intentPanel());
       box.hidden=!box.textContent;
-      const e=crActiveEntry();if(connected()&&priorBlocked(e))box.insertAdjacentHTML('beforeend','<p class="cx-stage">Action suivante préparée : en attente des conséquences de la précédente.</p>');
+      const e=crActiveEntry();if(connected()&&priorBlocked(e))box.insertAdjacentHTML('beforeend','<p class="cx-stage">Action suivante préparée : termine le jet précédent ou vérifie son signalement.</p>');
     }
-    wrap('renderCombatFlow',old=>function(){const out=old.apply(this,arguments);renderStatus();return out;});
-    window.addEventListener('vorkana-room-changed',renderStatus);
+    const surprised=()=>combatFlow().active&&book().surpriseRound===Number(combatFlow().round);
+    for(const name of ['crSendPlan','crRollInitiative','crSetInitiative','crRollAttack','crRollDamage','crSetManualAttack','crSetManualDamage','crRollSprint','crRollAnticipation']){
+      wrap(name,old=>function(){if(!surprised())return old.apply(this,arguments);});
+    }
+    wrap('renderCombatFlow',old=>function(){
+      if(!guided()?.manual)follow();
+      const out=old.apply(this,arguments);
+      if(surprised()){
+        const panel=document.getElementById('combatPhasePanel'),track=document.getElementById('combatPhaseTrack');
+        if(track)track.innerHTML='';
+        if(panel)panel.innerHTML='<div class="cx-panel"><b>Surpris · round '+combatFlow().round+'</b><p>Aucune action à déclarer ni initiative à lancer. Tu pourras agir au prochain round.</p></div>';
+      }
+      displayGuide();renderStatus();return out;
+    });
+    window.addEventListener('vorkana-room-changed',()=>{guide=null;renderCombatFlow();});
     setInterval(()=>{for(const r of records())send(r);},10000);
     setTimeout(()=>{for(const r of records())send(r,true);renderStatus();},0);
   }

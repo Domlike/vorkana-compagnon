@@ -4917,7 +4917,7 @@ function crPlanLocked(){return !!combatFlow().planLocked}
 function crTouchPlan(){const c=combatFlow();c.planStatus="draft";c.planDecisionNote=""}
 function crRequireEditablePlan(){
  if(!crPlanLocked())return true;
- alert("Le plan est verrouillé depuis le test d’initiative. Annule l’initiative pour le modifier.");
+ alert("Initiative conservée. Utilise « Changer d’intention » pour modifier une action ou sa cible avant le jet.");
  return false
 }
 function crSetInitiative(v){
@@ -4964,14 +4964,14 @@ function crNewRound(){
 }
 function crSetDeclaration(k,v){
  const c=combatFlow();
- if(c.planLocked){alert("Le plan a déjà été déclaré et l’initiative déterminée. Pour le modifier, annule d’abord l’initiative.");return}
+ if(c.planLocked){alert("Initiative conservée. Utilise « Changer d’intention » pour modifier une action ou sa cible avant le jet.");return}
  c.declaration[k]=v;crTouchPlan();save();renderCombatFlow()
 }
 function crPlanPayload(){
  const c=combatFlow();
  return {type:"earthdawn-player-plan",round:c.round,submittedAt:new Date().toISOString(),
    plan:{option:c.declaration.option,target:c.declaration.target,note:c.declaration.note,
-      sequence:crSeq().map((e,index)=>({index:index+1,kind:e.kind,label:e.label||"Action",actionId:e.actionId||null,
+      sequence:crSeq().map((e,index)=>({index:index+1,kind:e.kind,label:(e.label||"Action")+(e.intentChanges?' (difficulté +'+2*e.intentChanges+')':''),actionId:e.actionId||null,
         target:e.target||null,mode:e.mode||null,meters:Number.isFinite(Number(e.meters))?Number(e.meters):null,
         projectile:e.projectile||null}))}};
 }
@@ -5060,7 +5060,7 @@ function crSetEntry(id,key,value){
  const e=crEntry(id);if(!e)return;
  const declarationKeys=["target","projectile","mode","meters","delayCounter","note"];
  if(crPlanLocked()&&declarationKeys.includes(key)){
-   alert("Ce choix appartient au plan du round. Annule l’initiative pour le modifier.");
+   alert("Initiative conservée. Utilise « Changer d’intention » pour modifier une action ou sa cible avant le jet.");
    return
  }
  if(["targetDN","targetArmor","levelMod","enemyInitiative","targetDM","meters"].includes(key)){
@@ -5132,7 +5132,7 @@ function crAttackKarma(a,entry=crActiveEntry()){
 }
 function crDegree(entry=crActiveEntry()){
  return entry?.kind!=="mechanical"||entry.attackResult==null?null:
-   ncDegree(Number(entry.targetDN),Number(entry.attackResult),!!entry.attackAllOnes)
+   ncDegree(Number(entry.targetDN)+2*(entry.intentChanges||0),Number(entry.attackResult),!!entry.attackAllOnes)
 }
 function crRollAttack(){
  const e=crActiveEntry(),a=crSelectedAction(e);if(!e||!a)return;
@@ -5233,8 +5233,7 @@ function crRenderInitiative(){
   <div class="cr-stat-grid"><div class="cr-stat"><span>Niveau</span><b>${P.combat.initiative.step}</b></div><div class="cr-stat"><span>Dés</span><b>${P.combat.initiative.dice}</b></div><div class="cr-stat"><span>Résultat</span><b>${c.initiative??"—"}</b></div></div>
   <div class="cr-actions"><button class="cr-btn primary" onclick="crRollInitiative()">🎲 Lancer ${P.combat.initiative.dice}</button></div>
   <div class="cr-field" style="margin-top:9px"><label>Ou saisir le résultat</label><input type="number" min="1" value="${c.initiative??""}" onchange="crSetInitiative(this.value)"></div>
-  ${c.planLocked?`<div class="cr-info"><b>Plan verrouillé.</b> L’initiative a été déterminée après l’envoi du plan. Pour modifier les actions prévues, il faut annuler cette initiative puis renvoyer le plan.</div>
-  <div class="cr-actions"><button class="cr-btn" onclick="crUnlockPlanForRevision()">Modifier le plan — annuler l’initiative</button></div>`:""}
+  ${c.planLocked?`<div class="cr-info"><b>Initiative conservée.</b> Utilise « Changer d’intention » avant le jet pour modifier une action ou sa cible (+2 à la difficulté par changement).</div>`:""}
   ${crFooter("Réalisation / Réaction","Le plan fait office de déclaration ; l’initiative détermine maintenant l’ordre dans lequel il sera résolu.")}</div>
   <div class="cr-card"><h3>Plan conservé</h3><div class="cr-summary-list">
    <div class="cr-summary-line"><span>Option</span><b>${esc(CR_OPTIONS.find(x=>x[0]===c.declaration.option)?.[1]||"Aucune")}</b></div>
@@ -6446,7 +6445,7 @@ installVorkanaProgression();
 </script>
 <script src="Kalha_V0_34_adapter.js?v=20261006-2"></script>
 <script src="vorkana-combat-options.js?v=0.40.0"></script>
-<script src="vorkana-combat-sync.js?v=0.38.0"></script>
+<script src="vorkana-combat-sync.js?v=guide-1"></script>
 <script src="vorkana-sauvegarde.js?v=ed3-20261223"></script>
 <script src="vorkana-lectures.js?v=20261117"></script><script src="vorkana-navigation.js?v=20261214-icones"></script><script>
 /* V0.47 — la fiche publiée est l’autorité mécanique.
