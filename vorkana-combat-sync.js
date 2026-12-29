@@ -238,6 +238,42 @@
       return stamp.stream===last.stream?n(stamp.seq)>n(last.seq):n(stamp.started)>n(last.started);
     }
     api.acceptSnapshot=d=>!['earthdawn-cockpit-state','earthdawn-cockpit-hello'].includes(d?.type)||newer(d);
+    let dogStamp='',dogTimer;
+    function dogPanel(x){
+      if(!['pj_2','pj_3'].includes(P.playerId))return;
+      let box=document.getElementById('dogPlayer');
+      if(!x){box?.remove();dogStamp='';clearTimeout(dogTimer);return}
+      if(box&&dogStamp===x.token)return;
+      const anchor=document.getElementById('combatQuickState');if(!anchor)return;
+      if(!box){box=document.createElement('section');box.id='dogPlayer';box.style.cssText='border:1px solid #aa874b;border-radius:10px;padding:12px;margin:10px 0;line-height:1.55;background:rgba(178,140,66,.09)';anchor.after(box)}
+      dogStamp=x.token;clearTimeout(dogTimer);
+      const option=([key,name],val)=>`<option value="${html(key)}" ${key===val?'selected':''}>${html(name)}</option>`;
+      const choices=[['hold','Retenir le chien'],['bite','Attaquer sur ordre'],...x.learned.map(k=>['learn:'+k,k])];
+      const labels={order:'Transmettre l’ordre',init:'Lancer l’initiative',bite:'Lancer la morsure',damage:'Lancer les dommages'};
+      const meters=v=>Number(v).toLocaleString('fr-FR',{maximumFractionDigits:1});
+      box.innerHTML=`<div><strong>${html(x.name)} · round ${x.round}</strong> · ${x.hand?'Tu diriges':'Contrôle MJ'} · ${html(x.status)}</div>
+      <div>${x.damage} dommages · ${x.wounds} BG · ${x.stun} étourdissement · AP ${x.ap} · Initiative ${x.initiative??'—'}</div>
+      <div>Déplacement restant ${meters(x.remaining)} / ${meters(x.limit)} m · Course ${meters(Math.max(0,28-x.used))} m restants</div>
+      <small>DP 7 · DM 5 · DS 5 · Blessure 7 · Inconscience 21 · Mort 30 · Morsure 8 / 11</small>
+      ${x.action==='order'?`<div><label>Ordre <select id="dogOrder">${choices.map(o=>option(o,x.order)).join('')}</select></label>
+      <label id="dogTargetLabel"> Cible <select id="dogTarget"><option value="">${x.targets.length?'Choisir…':'Attendre les cibles du MJ'}</option>${x.targets.map(o=>option(o,x.target)).join('')}</select></label></div>`:''}
+      ${x.target?'<div>Cible · '+html(x.targets.find(([k])=>k===x.target)?.[1]||'—')+'</div>':''}
+      ${x.attack!=null?'<div>Jet de morsure <b>'+x.attack+'</b>'+(x.damageRoll!=null?' · Dommages <b>'+x.damageRoll+'</b>':'')+'</div>':''}
+      <div id="dogFeedback" role="status">${html(x.message)}</div>
+      ${x.action?`<button type="button" class="btn" id="dogSend">${labels[x.action]}</button>`:''}`;
+      const order=box.querySelector('#dogOrder'),target=box.querySelector('#dogTarget'),button=box.querySelector('#dogSend'),status=box.querySelector('#dogFeedback');
+      if(order){order.onchange=()=>{box.querySelector('#dogTargetLabel').hidden=order.value!=='bite'};order.onchange()}
+      if(button)button.onclick=()=>{
+        if(order?.value==='bite'&&!target.value){status.textContent='Choisis une cible autorisée par le MJ.';return}
+        if(x.room!==room())return;
+        button.disabled=true;status.textContent='En attente du cockpit…';
+        const cmd={kind:'dog',id:uid(),dog:x.id,action:x.action,round:x.round,encounter:x.encounter,room:x.room,token:x.token,order:order?.value,target:target?.value};
+        dogStamp='';
+        S.sendToGM({type:'earthdawn-player-proposals',playerId:P.playerId,proposals:[],combatCommand:cmd});
+        dogTimer=setTimeout(()=>{if(button.isConnected){button.disabled=false;status.textContent='Confirmation non reçue. Tu peux renvoyer la demande.'}},5000);
+      };
+    }
+    window.addEventListener('vorkana-room-changed',()=>dogPanel(null));
     const oldSnapshot=applyCockpitSnapshot;
     applyCockpitSnapshot=function(d){
       if(!newer(d))return false;
@@ -248,7 +284,7 @@
       if(d.exchangeStamp)book().stamps[room()]=copy(d.exchangeStamp);
       if(d.combat?.exchangeVersion){book().encounter=d.combat.encounterId;book().room=room();book().paid=d.combat.paid||{};}
       save();renderStatus();
-      confirmSheet(d);
+      dogPanel(d.combat?.dog);confirmSheet(d);
       if(focus&&previousRound===combatFlow().round&&active===crActiveEntry()?.id){const field=focus.id?document.getElementById(focus.id):[...document.querySelectorAll('#combatPhasePanel [onchange]')].find(e=>e.getAttribute('onchange')===focus.onchange);if(field){field.value=focus.value;field.focus?.();try{field.setSelectionRange(focus.start,focus.end);}catch(_){}}}
       return true;
     };
