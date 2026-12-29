@@ -22,7 +22,7 @@ if(typeof combatState==='function'){
 }else if(typeof P!=='undefined'&&typeof L!=='undefined'){
  let receiving=false;
  function applyRuntime(rt){values(rt,L.draft);if(rt.stunDamage!=null)L.stunDamage=rt.stunDamage;}
- function reconcile(){if(L.sessionReferenceVersion===revision())return;const entry=ref().players?.[P.playerId];if(entry){if(L.combatExchange)L.combatExchange.stamps={};L.sessionReferenceHistory ||= [];L.sessionReferenceHistory.push({version:L.sessionReferenceVersion||null,draft:clone(L.draft),at:new Date().toISOString()});applyRuntime(entry.runtime);
+ function reconcile(){if(L.sessionReferenceVersion===revision())return;const entry=ref().players?.[P.playerId];if(entry){if(L.combatExchange)L.combatExchange.stamps={};L.sessionReferenceHistory ||= [];L.sessionReferenceHistory.push({version:L.sessionReferenceVersion||null,draft:clone(L.draft),at:new Date().toISOString()});if(revision()!=='recit27-20261207-lot1-ed3')applyRuntime(entry.runtime);
  if(entry.gearLayout){
  const layoutRevision=entry.gearLayoutRevision||revision();
  if(L.gearLayoutPublicationRevision!==layoutRevision){

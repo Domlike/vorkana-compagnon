@@ -28,18 +28,27 @@ function installVorkanaProgression(){
     Perception:['Flèche de direction','Marque mystique','Anticipation','Évaluation','Perfectionnement de lame','Histoire des armes','Histoire des objets','Don des langues','Lecture et écriture','Lecture et écriture de la magie','Incantation','Vision astrale','Langue des esprits','Imitation de voix','Sens des serrures','Détection des pièges','Alchimie','Botanique','Médecine','Analyse des indices','Recherche','Survie','Connaissance de la rue']
   }))for(const n of names)attrForName[n]=attr;
   attrForName['Déguisement magique']='Perception';
+  Object.assign(attrForName,{'Tissage de flèche':'Perception','Cri de guerre':'Charisme','Impression':'Charisme','Esquive des pièges':'Dextérité','Désamorçage des pièges':'Dextérité'});
   function attributeOf(t){if(t.step==null||t.rollable===false)return null;if(attrForName[t.name])return attrForName[t.name];if(/^Tissage de filament|^Connaissance|^Sciences/.test(t.name))return 'Perception';if(/^Artisanat/.test(t.name))return 'Dextérité';if(/^Art\s*:/.test(t.name))return 'Charisme';throw Error('Attribut non cartographié : '+t.name);}
   for(const t of [...base.talentsKnown,...base.skills])attributeOf(t);
   const endurance={zraul:[6,5],kalha:[6,5],barbak:[9,7],ogunta:[4,3],jaskar:[6,5],gulrak:[6,5]}[id];
   const actionNames={
     zraul:{bow:'Arme de tir',second_shot:'Deuxième tir',sure_shot:'Tir infaillible',throw:'Arme de jet',sword:'@Dextérité',tail:'@Dextérité',disarm:'Désarmement'},
     kalha:{mace:'Armes de mêlée',shield:'Armes de mêlée'},
-    barbak:{axe:'Armes de mêlée',unarmed:'Combat à mains nues',kick:'Coup de pied rapide',second:'Deuxième attaque',wood:'Peau de bois'},
-    ogunta:{mace:'Armes de mêlée',fright:'Regard terrifiant',astral:'Vision astrale',hold_pain:'@Volonté'},
-    jaskar:{sword:'Armes de mêlée',empathy:'Sens empathique',voice:'Imitation de voix'},
-    gulrak:{short:'Armes de mêlée',dagger:'Armes de mêlée',second:'Deuxième attaque',silent:'Déplacement silencieux',detectTrap:'Détection des pièges'}
+    barbak:{axe:'Armes de mêlée',unarmed:'Combat à mains nues',kick:'Coup de pied rapide',second:'Deuxième attaque',wood:'Peau de bois',battleShout:'Cri de guerre',anticipate:'Anticipation'},
+    ogunta:{mace:'Armes de mêlée',fright:'Regard terrifiant',astral:'Vision astrale',hold_pain:'@Volonté',spirit_talk:'Langue des esprits'},
+    jaskar:{sword:'Armes de mêlée',empathy:'Sens empathique',voice:'Imitation de voix',impress:'Impression'},
+    gulrak:{short:'Armes de mêlée',dagger:'Armes de mêlée',second:'Deuxième attaque',silent:'Déplacement silencieux',detectTrap:'Détection des pièges',disarmTrap:'Désamorçage des pièges'}
   }[id];
   const publishedLedger=VorkanaPublished.build(base,attrBaseline);
+  // Les soldes ED3 incluent les validations historiques, même quand les lignes par domaine sont incomplètes.
+  const included=new Set(['prog_1791459593285_gf61','prog_1794579859454_4jlu','prog_1794580236382_v6kd']);
+  const prior=JSON.parse(document.getElementById('vorkana-published-updates')?.textContent||'[]');
+  const historicCost=publishedLedger.appliedProposalIds.filter(key=>included.has(key))
+    .reduce((sum,key)=>sum+prior.find(x=>x.id===key).proposal.legendCost,0);
+  const carry=base.migrationED3?.conversionFinale
+    ? Number(base.legend.spent)-publishedLedger.baselineSpent-historicCost : 0;
+  if(carry)publishedLedger.publishedSpent+=carry;
   function ensure(){return VorkanaPublished.attach(L,publishedLedger);}
   function rank(name,kind='talent'){const items=kind==='talent'?base.talentsKnown:base.skills;return Number(ensure()[kind==='talent'?'talentRanks':'skillRanks'][name]??items.find(t=>t.name===name)?.rank??0);}
   function recalculate(){
@@ -55,11 +64,11 @@ function installVorkanaProgression(){
     P.combat=copy(base.combat);const c=P.combat;
     c.initiative.step+=stepDelta('Dextérité');c.initiative.dice=edStepDiceLabel(c.initiative.step);
     for(const o of c.initiative.options||[]){o.step+=stepDelta('Dextérité')+(/Danse/.test(o.label)?rank('Danse des airs')-Number(item('Danse des airs',true)?.rank||0):0);o.dice=edStepDiceLabel(o.step);}
-    if(c.initiative.note)c.initiative.note='Initiative confirmée, modificateur d’armure conservé.';
+    if(stepDelta('Dextérité')&&c.initiative.note)c.initiative.note='Initiative confirmée, modificateur d’armure conservé.';
     for(const [k,n]of Object.entries({physical:'Dextérité',magical:'Perception',social:'Charisme'}))c.defenses[k]+=delta(n,1);
     if(c.defenses.physicalWithAnticipation!=null)c.defenses.physicalWithAnticipation=base.combat.defenses.physicalWithAnticipation+delta('Dextérité',1)+rank('Anticipation')-item('Anticipation',true).rank;
     c.movement={...base.combat.movement};
-    const er=rank('Endurance')-item('Endurance',true).rank;
+    const er=rank('Endurance')-(item('Endurance',true)?.rank||0);
     c.health.death+=delta('Constitution',5)+endurance[0]*er;c.health.unconscious+=delta('Constitution',6)+endurance[1]*er;c.health.woundThreshold+=delta('Constitution',7);
     c.recovery.maxPerDay+=delta('Constitution',8);if(c.recovery.max!=null)c.recovery.max=c.recovery.maxPerDay;c.recovery.step+=stepDelta('Constitution');c.recovery.dice=edStepDiceLabel(c.recovery.step);
     c.balance.step+=stepDelta('Force')+(item('Stabilité')?rank('Stabilité')-item('Stabilité',true).rank:0);c.balance.dice=edStepDiceLabel(c.balance.step);
@@ -73,11 +82,15 @@ function installVorkanaProgression(){
     if(id==='ogunta')for(const s of P.referenceConfig.spells){const original=base.referenceConfig.spells.find(x=>x.id===s.id);if(original.effectStep!=null)s.effectStep=original.effectStep+stepDelta('Volonté');if(s.id!=='lance'&&/^7 (rounds|minutes)$/.test(original.duration))s.duration=String(rank('Incantation')+3)+' '+original.duration.split(' ')[1];if(s.id==='mist')s.text=original.text.replace('jusqu’à 4 attaques','jusqu’à '+rank('Incantation')+' attaques');if(s.id==='circle')s.effectLabel=original.effectLabel.replace('niveau 11','niveau '+(P.attributes.Volonté.step+5));}
     P.specializations=[...new Map([...(base.specializations||[]),...(ledger.specializations||[])].map(x=>[x.name||x,x])).values()];
     for(const a of NC_ACTIONS){const trait=NC_TRAIT_ACTIONS.find(t=>t.id===a.id);const source=trait?P.attributes[trait.key]:P.attributes[a.source]||(a.id==='intimidate'?P.attributes.Charisme:null)||(/halfm|halfMagic/i.test(a.id)?P.halfMagic:null)||item(a.label);if(source&&source.step!=null){a.step=source.step;a.dice=source.dice;if(source.value!=null)a.value=source.value;if(source.rank!=null&&a.hint)a.hint=a.hint.replace(/rang \d+/g,'rang '+source.rank);}for(const v of a.variants||[]){const n=Object.keys(P.attributes).find(n=>v.label.includes(n));if(n)Object.assign(v,P.attributes[n]);}}
-    P.legend.spent=Number(ledger.publishedSpent);P.legend.available=Math.max(0,P.legend.total+P.migrationED3.remboursement-P.legend.spent);
+    P.legend.spent=Number(ledger.publishedSpent);P.legend.available=Math.max(0,base.legend.available+base.legend.spent-P.legend.spent);
   }
   function commit(){ensure();recalculate();}
   function renderSummary(){
-    const ledger=ensure();for(const d of domains){const el=document.getElementById('pend-'+d)?.previousElementSibling;if(el)el.textContent=fmt(ledger.confirmed[d]||0);}const total=document.getElementById('pend-total')?.previousElementSibling;if(total)total.textContent=fmt(P.legend.spent);
+    const ledger=ensure();for(const d of domains){const el=document.getElementById('pend-'+d)?.previousElementSibling;if(el)el.textContent=fmt(ledger.confirmed[d]||0);}if(carry&&!document.getElementById('ed3Carry')){
+      const row=document.getElementById('pend-magic')?.closest('tr');
+      if(row){const next=row.insertAdjacentElement('afterend',document.createElement('tr'));next.id='ed3Carry';next.innerHTML='<td>Solde historique et conversion ED3 hors ventilation</td><td>'+fmt(carry)+'</td><td>0</td>';}
+    }
+    const total=document.getElementById('pend-total')?.previousElementSibling;if(total)total.textContent=fmt(P.legend.spent);
     document.querySelectorAll('#page-progression span').forEach(el=>{if(/^Dépensé\s*:/.test(el.textContent)&&el.querySelector('b'))el.querySelector('b').textContent=fmt(P.legend.spent);});
     const social=document.querySelector('.nc-heading .nc-languages');if(social&&/Défense sociale/i.test(social.textContent))social.querySelector('span').textContent=P.combat.defenses.social;
     const load=document.getElementById('gearEncDex')?.parentElement?.parentElement;if(load)load.querySelectorAll('div').forEach(el=>{const title=el.querySelector('small')?.textContent,b=el.querySelector('b');if(b&&title==='Transport')b.textContent=P.carryCapacity+' kg';if(b&&title==='Soulever')b.textContent=P.liftCapacity+' kg';});
@@ -87,7 +100,7 @@ function installVorkanaProgression(){
   renderProgression6=function(){commit();oldProgress();renderSummary();};
   renderProposalSurfaces=function(){oldRender();renderTalents();ncRenderActionList();ncRenderLauncher();ncRenderTraitTests();renderSummary();};
   applyProposalDecisions=function(decisions){if(!Array.isArray(decisions))return;ensure();for(const d of decisions){const p=(L.proposals||[]).find(p=>p.id===d.id);if(!p||p.status!=='sent'||!['approved','rejected'].includes(d.decision))continue;p.status=d.decision;p.integrationStatus=d.integrationStatus||"pending_publication";p.decisionAt=d.decidedAt||new Date().toISOString();p.decisionNote=d.note||'';}commit();};
-  if(id==='gulrak'){crDamageProfile=function(a=crSelectedAction(),entry=crActiveEntry()){const w=crWeaponFor(a);if(!w?.damageDice)return {step:null,dice:null,label:'—',reinforced:false};const surprise=!!entry?.surprise,bonus=surprise?rank('Attaque surprise'):0,step=w.damageStep+bonus,dice=edStepDiceLabel(step);return {step,dice,label:'Niveau '+step+' / '+dice+(surprise?' • Attaque surprise +'+bonus:''),reinforced:false,surprise};};}
+  if(id==='gulrak'){crDamageProfile=function(a=crSelectedAction(),entry=crActiveEntry()){const w=crWeaponFor(a);if(!w?.damageDice)return {step:null,dice:null,label:'—',reinforced:false};const surprise=!!entry?.surprise,bonus=surprise?rank('Attaque surprise','skill'):0,step=w.damageStep+bonus,dice=edStepDiceLabel(step);return {step,dice,label:'Niveau '+step+' / '+dice+(surprise?' • Attaque surprise +'+bonus:''),reinforced:false,surprise};};}
   window.VorkanaProgression={commit,recalculate,rank,baseline:()=>copy(base),summary:renderSummary};
   commit();save();renderProposalSurfaces();
 }
