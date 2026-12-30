@@ -78,7 +78,7 @@ function mount(){
  block.append(b,retry,status);normal.closest('.nc-resolution')?.after(block);
  window.addEventListener('earthdawn-sync-message',receive);
  window.addEventListener('vorkana-room-changed',()=>{hello=null;hint='';ping();render();});
- setInterval(()=>{ping();render();},8000);setInterval(render,1000);ping();render();
+ setInterval(()=>{if(!connected()||Date.now()-lastHello>=15000)ping();render();},8000);setInterval(render,1000);ping();render();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })();

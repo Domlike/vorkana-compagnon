@@ -139,6 +139,17 @@
       }
     } finally {if(generation===state.generation){state.flushing=false;if(state.dirty)setTimeout(flushRemote,60);}}
   }
+  // Local delivery is independent. Only slow optional probes when alone online.
+  const idleProbes=new Map();
+  function deferProbe(type){
+    if(state.role!=='player'||!['earthdawn-player-ping','vorkana-hidden-roll-ping'].includes(type))return false;
+    if(state.status!=='online'||!state.presence.length||state.presence.some(m=>m.role==='gm')){
+      idleProbes.delete(type);return false;
+    }
+    const now=Date.now(),prev=idleProbes.get(type);
+    if(prev&&prev.room===state.room&&prev.generation===state.generation&&now-prev.at<60000)return true;
+    idleProbes.set(type,{room:state.room,generation:state.generation,at:now});return false;
+  }
   function send(payload, options) {
     // Views are ephemeral. Never store them in localStorage behind a stale map.
 
@@ -163,7 +174,7 @@
       pumpMail();
     }
     if (CONFIG.enabled && CONFIG.supabaseUrl && CONFIG.supabasePublishableKey) {
-      queueRemote(envelope);flushRemote();
+      if(!deferProbe(payload.type)){queueRemote(envelope);flushRemote();}
     }
     return true;
   }
@@ -385,7 +396,7 @@
   }
   function loadDiffusion(){
     if(!document.createElement||!document.getElementById)return;
-    const load=()=>{if(document.getElementById('vorkana-diffusion-loader'))return;const script=document.createElement('script');script.id='vorkana-diffusion-loader';script.src=new URL('vorkana-diffusion.js?v=0.36.0',location.href).href;script.async=true;document.head.appendChild(script);};
+    const load=()=>{if(document.getElementById('vorkana-diffusion-loader'))return;const script=document.createElement('script');script.id='vorkana-diffusion-loader';script.src=new URL('vorkana-diffusion.js?v=eco1',location.href).href;script.async=true;document.head.appendChild(script);};
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load,{once:true});else load();
   }
   function setRoom(room) {
@@ -450,6 +461,13 @@
     if(ev.detail?.payload?.type==='earthdawn-player-view-render')attempt++;
   });
   window.addEventListener('vorkana-room-changed',()=>attempt++);
-  setInterval(pumpMail, 5000);
+  let lastCheck=0;
+  setInterval(()=>{
+    const others=state.presence.some(m=>m.clientId!==state.clientId);
+    if(state.outbox.length||Date.now()-lastCheck>=(others?10000:30000)){
+      lastCheck=Date.now();pumpMail();
+    }
+  },5000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pumpMail();});
   setInterval(flushRemote, 2500);
 })();

@@ -51,7 +51,7 @@
       d.exchangeStamp={stream,started,seq:++seq};return d;
     });
     // Only changed projections need a broadcast; hello/ping remain a recovery path.
-    const lastSent=new Map();
+    const lastSent=new Map(), probes=new Map();
     wrap('syncAllPlayerClients',old=>function(){
       for(const id of Object.keys(PLAYER_CLIENT_FILES))if(playerClientConnected[id]){
         const d=playerSafeSnapshot(id),fingerprint=JSON.stringify([room(),d.sessionId,d.runtime,d.combat,d.decisions]);
@@ -59,7 +59,16 @@
       }
       updatePlayerClientStatus();
     });
-    window.addEventListener('message',e=>{const d=e.data;if(d?.type==='earthdawn-player-ping'&&PLAYER_CLIENT_FILES[d.playerId])playerClientPost(d.playerId,playerSafeSnapshot(d.playerId));});
+    window.addEventListener('message',e=>{const d=e.data;
+      if(d?.type!=='earthdawn-player-ping'||!PLAYER_CLIENT_FILES[d.playerId])return;
+      // Keep pong live. Refresh unchanged state periodically to repair a missed broadcast.
+      const id=d.playerId,snap=playerSafeSnapshot(id),now=Date.now();
+      const {exchangeStamp,...body}=snap;
+      const key=JSON.stringify([room(),exchangeStamp?.stream,body]);
+      const prev=probes.get(id);
+      if(prev?.key===key&&now-prev.at<25000)return;
+      playerClientPost(id,snap);probes.set(id,{key,at:now});
+    });
     function accept(d){
       const raw=d.combatResult||d.combatCommand;if(!raw||!PLAYER_CLIENT_FILES[d.playerId])return;
       const env=d.__earthdawnEnvelope;
@@ -171,7 +180,7 @@
     };
     wrap('endRound',old=>function(){if(records().some(r=>current(r)&&r.stage==='received')&&!confirm('Des résultats attendent encore leur résolution. Passer au round suivant les conservera comme éléments à vérifier, sans appliquer leurs effets. Continuer ?'))return;const out=old.apply(this,arguments),changed=[];for(const r of records())if(r.stage==='received'&&!current(r)){r.stage='review';r.note='Le round a changé avant validation. À vérifier avec le joueur.';changed.push(r);}persist();changed.forEach(receipt);renderInbox();return out;});
     wrap('renderCombat',old=>function(){const out=old.apply(this,arguments);renderInbox();return out;});
-    window.addEventListener('vorkana-room-changed',()=>{lastSent.clear();renderInbox();});
+    window.addEventListener('vorkana-room-changed',()=>{lastSent.clear();probes.clear();renderInbox();});
     setTimeout(()=>{
       renderInbox();
       wrap('mjUndoConsequence',old=>function(){const applied=records().filter(r=>r.stage==='applied').map(r=>r.id),out=old.apply(this,arguments);for(const id of applied){const r=find(id);if(r?.stage==='received'){r.note='Le MJ a annulé la conséquence : validation à reprendre.';persist();receipt(r);}}renderInbox();return out;});
@@ -435,9 +444,19 @@
       if(!a)return;
       if(!target&&(e.target||combatFlow().declaration.target))return alert('Indique la nouvelle cible.');
       if(a.id===e.actionId&&target===(e.target||combatFlow().declaration.target||''))return;
+      const changedTarget=target!==(e.target||combatFlow().declaration.target||'');
+      const dn=el.querySelector('[data-dn]'),armor=el.querySelector('[data-armor]');
+      if(changedTarget&&(!dn.checkValidity()||!armor.checkValidity())){
+        return alert('Vérifie la défense et l’armure de la nouvelle cible.');
+      }
       if(a.id!==e.actionId){
         if(crSeq().some(x=>/^second/.test(x.actionId)))return alert('La deuxième attaque dépend de la première. Vérifie le changement avec le MJ.');
         Object.assign(e,{actionId:a.id,label:a.label,useKarma:false,projectile:'normal',levelMod:0,surprise:false});
+      }
+      if(changedTarget){
+        e.targetDN=Number(dn.value||9);
+        e.targetArmor=Number(armor.value||0);
+        delete e.cxDefenseAdjustments;
       }
       e.target=target;e.intentChanges=(e.intentChanges||0)+1;
       crSendPlan();
@@ -446,6 +465,9 @@
       return crSeq().map((e,i)=>!editable(e)?'':`<details id="cxIntent${i}" data-entry="${html(e.id)}"><summary>Changer d’intention · ${html(e.label)}${e.intentChanges?' · difficulté +'+2*e.intentChanges:''}</summary>
         <label>Action <select>${choices(e).map(a=>`<option value="${html(a.id)}" ${a.id===e.actionId?'selected':''}>${html(a.label)}</option>`).join('')}</select></label>
         <label>Cible <input value="${html(e.target||combatFlow().declaration.target||'')}"></label>
+        <small>Si tu changes de cible, indique les valeurs données par le MJ avant le malus. À défaut, vérifie les valeurs provisoires avant le jet.</small>
+        <label>Nouvelle défense <input data-dn type="number" min="1" step="1" placeholder="9"></label>
+        <label>Nouvelle armure <input data-armor type="number" min="0" step="1" placeholder="0"></label>
         <button type="button" onclick="VorkanaCombatExchange.changeIntent(${i})">Transmettre · difficulté +${2*((e.intentChanges||0)+1)}</button>
         <small>Initiative conservée. Vérifie la défense de base de la nouvelle cible.</small></details>`).join('');
     }

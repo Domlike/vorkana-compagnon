@@ -245,6 +245,13 @@
   });
   if(isGM){const b=document.createElement('button');b.className='btn small';b.textContent='Diffuser';b.id='vdOpen';b.onclick=open;(document.querySelector('.mj-scene-controls')||document.querySelector('.top-actions'))?.appendChild(b);}else playerUI();
   // Les notifications font relire l'état courant : aucune ancienne commande n'est rejouée.
-  setInterval(()=>refresh(),4000);window.addEventListener('online',()=>refresh(true));window.addEventListener('beforeunload',()=>{for(const slot of Object.keys(audioSlots))stopAudio(slot);});
+  // Notices still trigger immediate reads. Poll only as a recovery path.
+  let checked=0;
+  setInterval(()=>{
+    const st=Sync.status(),live=st.presence.some(m=>m.clientId!==st.clientId);
+    if(Date.now()-checked>=(live?12000:60000)){checked=Date.now();refresh();}
+  },4000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+  window.addEventListener('online',()=>refresh(true));window.addEventListener('beforeunload',()=>{for(const slot of Object.keys(audioSlots))stopAudio(slot);});
   window.VorkanaDiffusion={open:isGM?open:()=>showPanel('image'),refresh:()=>refresh(true),status:()=>({room,editor,backend:backendMessage,controls:JSON.parse(JSON.stringify(controls)),playerStates:{...playerStates}})};refresh();
 })();
